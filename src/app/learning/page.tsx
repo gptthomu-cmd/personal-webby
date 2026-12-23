@@ -8,6 +8,7 @@ export const metadata: Metadata = {
   title: "Learning & Development",
   description:
     "Continuous learning roadmap of George S. Thomas (THOMU) across AI, system architecture, business, finance, and creative craft.",
+  alternates: { canonical: "/learning" },
 };
 
 const LEARNING_TOPICS = [

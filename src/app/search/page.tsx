@@ -6,6 +6,7 @@ import { SearchResultsClient } from "@/components/search/SearchResultsClient";
 export const metadata: Metadata = {
   title: "Search",
   description: "Search across THOMU pages, projects, domains, ideas, insights, and resources.",
+  robots: { index: false, follow: true },
 };
 
 export default function SearchPage() {

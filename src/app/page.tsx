@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Compass, Cpu, Layers, Sparkles } from "lucide-react";
 import { HeroSection } from "@/components/home/HeroSection";
@@ -10,6 +11,10 @@ import { WORLD_DOMAINS } from "@/data/world";
 import { NOW_DATA } from "@/data/now";
 import { ARTICLES } from "@/data/insights";
 import { VENTURES } from "@/data/ventures";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 export default function HomePage() {
   const featuredProjects = PROJECTS.filter((p) => p.featured).slice(0, 4);

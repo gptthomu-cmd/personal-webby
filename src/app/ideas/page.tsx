@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: "Ideas & Innovation",
   description:
     "THOMU's Ideas Laboratory — archiving future concepts, AI ideas, product prototypes, automation experiments, and business opportunities.",
+  alternates: { canonical: "/ideas" },
 };
 
 export default function IdeasPage() {

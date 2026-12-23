@@ -8,6 +8,7 @@ export const metadata: Metadata = {
   title: "Privacy Policy",
   description:
     "Privacy policy, data boundaries, and security principles for the THOMU official personal website.",
+  alternates: { canonical: "/privacy" },
 };
 
 export default function PrivacyPage() {

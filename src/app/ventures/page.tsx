@@ -9,6 +9,7 @@ export const metadata: Metadata = {
   title: "Business & Ventures",
   description:
     "Public overview of THOMU's entrepreneurial interests, business ecosystem (Nedumpurath Group / NKT Group), and long-term venture vision.",
+  alternates: { canonical: "/ventures" },
 };
 
 export default function VenturesPage() {

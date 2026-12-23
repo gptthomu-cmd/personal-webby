@@ -8,6 +8,7 @@ export const metadata: Metadata = {
   title: "Creator Portfolio",
   description:
     "THOMU Creator Portfolio covering Video Editing, Content Creation, Digital Design, Creative Experiments, Visual Storytelling, and Personal Branding.",
+  alternates: { canonical: "/creator" },
 };
 
 export default function CreatorPage() {

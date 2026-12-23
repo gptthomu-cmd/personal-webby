@@ -10,6 +10,7 @@ export const metadata: Metadata = {
   title: "About Me",
   description:
     "The story, vision, philosophy, and approach of George S. Thomas (THOMU) — entrepreneur, technology builder, AI orchestrator, and creator.",
+  alternates: { canonical: "/about" },
 };
 
 const BIO_SECTIONS = [

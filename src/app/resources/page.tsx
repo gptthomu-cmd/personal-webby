@@ -8,6 +8,7 @@ export const metadata: Metadata = {
   title: "Resources & Knowledge",
   description:
     "Curated public library of AI tools, open-source projects, web & systems references, and learning resources used by THOMU.",
+  alternates: { canonical: "/resources" },
 };
 
 export default function ResourcesPage() {

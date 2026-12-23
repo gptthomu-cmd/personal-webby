@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, CheckCircle2, Layers, Target } from "lucide-react";
 import { PROJECTS, getProjectBySlug } from "@/data/projects";
+import { SITE_CONFIG } from "@/data/site";
 import { Badge } from "@/components/ui/Badge";
 import { AbstractVisual } from "@/components/ui/AbstractVisual";
 
@@ -22,6 +23,12 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
   return {
     title: project.name,
     description: project.description,
+    alternates: { canonical: `/projects/${project.slug}` },
+    openGraph: {
+      title: `${project.name} | THOMU`,
+      description: project.description,
+      url: `/projects/${project.slug}`,
+    },
   };
 }
 
@@ -37,8 +44,35 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
     (p) => p.slug !== project.slug && p.category === project.category
   ).slice(0, 2);
 
+  const baseUrl = SITE_CONFIG.domain.replace(/\/$/, "");
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CreativeWork",
+        name: project.name,
+        description: project.description,
+        url: `${baseUrl}/projects/${project.slug}`,
+        author: { "@type": "Person", name: SITE_CONFIG.fullName },
+        keywords: project.technologies.join(", "),
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: baseUrl },
+          { "@type": "ListItem", position: 2, name: "Projects", item: `${baseUrl}/projects` },
+          { "@type": "ListItem", position: 3, name: project.name, item: `${baseUrl}/projects/${project.slug}` },
+        ],
+      },
+    ],
+  };
+
   return (
     <div className="bg-[#0D0F12] py-16 sm:py-24">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
         <Link
           href="/projects"

@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: "Investment & Financial Interests",
   description:
     "THOMU's public perspective on financial discipline, long-term investing, Indian capital markets, and financial technology.",
+  alternates: { canonical: "/investing" },
 };
 
 const TOPICS = [

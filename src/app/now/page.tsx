@@ -10,6 +10,7 @@ export const metadata: Metadata = {
   title: "Now — What I'm Building",
   description:
     "Live snapshot of what George S. Thomas (THOMU) is currently building, exploring, learning, and prioritizing.",
+  alternates: { canonical: "/now" },
 };
 
 export default function NowPage() {

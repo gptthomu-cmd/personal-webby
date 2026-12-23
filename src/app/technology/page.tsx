@@ -9,6 +9,7 @@ export const metadata: Metadata = {
   title: "Technology & AI",
   description:
     "How THOMU explores Artificial Intelligence, AI Agents, AI Orchestration, Local AI, Automation, and Self-Hosted Infrastructure.",
+  alternates: { canonical: "/technology" },
 };
 
 export default function TechnologyPage() {

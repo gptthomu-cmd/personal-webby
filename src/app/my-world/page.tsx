@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: "My World",
   description:
     "Interactive overview of THOMU's 12 domains: Entrepreneurship, Technology, AI, Business, Investing, Content Creation, Video Editing, Gaming, 3D Printing, Digital Systems, Automation, and Innovation.",
+  alternates: { canonical: "/my-world" },
 };
 
 export default function MyWorldPage() {

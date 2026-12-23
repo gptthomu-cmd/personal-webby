@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { ARTICLES, getArticleBySlug } from "@/data/insights";
+import { SITE_CONFIG } from "@/data/site";
 import { Badge } from "@/components/ui/Badge";
 
 interface ArticlePageProps {
@@ -20,6 +21,15 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
   return {
     title: article.title,
     description: article.excerpt,
+    alternates: { canonical: `/insights/${article.slug}` },
+    openGraph: {
+      type: "article",
+      title: article.title,
+      description: article.excerpt,
+      publishedTime: article.publishedAt,
+      authors: [SITE_CONFIG.fullName],
+      url: `/insights/${article.slug}`,
+    },
   };
 }
 
@@ -30,8 +40,36 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
 
   const related = ARTICLES.filter((a) => a.slug !== article.slug).slice(0, 2);
 
+  const baseUrl = SITE_CONFIG.domain.replace(/\/$/, "");
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        headline: article.title,
+        description: article.excerpt,
+        datePublished: article.publishedAt,
+        author: { "@type": "Person", name: SITE_CONFIG.fullName },
+        publisher: { "@type": "Person", name: SITE_CONFIG.brandName },
+        mainEntityOfPage: `${baseUrl}/insights/${article.slug}`,
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: baseUrl },
+          { "@type": "ListItem", position: 2, name: "Insights", item: `${baseUrl}/insights` },
+          { "@type": "ListItem", position: 3, name: article.title, item: `${baseUrl}/insights/${article.slug}` },
+        ],
+      },
+    ],
+  };
+
   return (
     <article className="bg-[#0D0F12] py-16 sm:py-24">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
         <Link
           href="/insights"

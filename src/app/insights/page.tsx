@@ -8,6 +8,7 @@ export const metadata: Metadata = {
   title: "Insights & Publishing",
   description:
     "Essays, notes, and system breakdowns from THOMU on AI orchestration, entrepreneurship, systems architecture, and building.",
+  alternates: { canonical: "/insights" },
 };
 
 export default function InsightsPage() {

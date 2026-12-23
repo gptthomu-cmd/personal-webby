@@ -66,8 +66,19 @@ export const metadata: Metadata = {
     title: "THOMU — George S. Thomas",
     description: SITE_CONFIG.heroDescription,
   },
-  alternates: {
-    canonical: "/",
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
+  verification: {
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
   },
 };
 
@@ -100,6 +111,11 @@ export default function RootLayout({
         name: "THOMU",
         url: SITE_CONFIG.domain,
         description: SITE_CONFIG.heroDescription,
+        potentialAction: {
+          "@type": "SearchAction",
+          target: `${SITE_CONFIG.domain.replace(/\/$/, "")}/search?q={search_term_string}`,
+          "query-input": "required name=search_term_string",
+        },
       },
     ],
   };

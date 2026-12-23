@@ -8,6 +8,7 @@ export const metadata: Metadata = {
   title: "Contact",
   description:
     "Connect with George S. Thomas (THOMU) for business enquiries, collaborations, AI systems, and project discussions.",
+  alternates: { canonical: "/contact" },
 };
 
 export default function ContactPage() {

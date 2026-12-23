@@ -8,6 +8,7 @@ export const metadata: Metadata = {
   title: "Gaming & Digital Entertainment",
   description:
     "THOMU's gaming identity, platform interests, hardware focus, and future setup roadmap.",
+  alternates: { canonical: "/gaming" },
 };
 
 const GAMING_INTERESTS = [

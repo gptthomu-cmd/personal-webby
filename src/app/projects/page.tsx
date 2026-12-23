@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: "Projects",
   description:
     "Explore THOMU's project portfolio across AI & Automation, Personal Technology, Business, Digital Products, Creator Projects, Experiments, and Infrastructure.",
+  alternates: { canonical: "/projects" },
 };
 
 export default function ProjectsPage() {

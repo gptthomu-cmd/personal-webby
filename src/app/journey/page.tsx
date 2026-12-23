@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: "Journey & Milestones",
   description:
     "The personal, entrepreneurial, and technological timeline of George S. Thomas (THOMU) — verified milestones and long-term goals.",
+  alternates: { canonical: "/journey" },
 };
 
 export default function JourneyPage() {
