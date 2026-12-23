@@ -1,0 +1,178 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowRight, MapPin } from "lucide-react";
+import { SectionHeader } from "@/components/ui/SectionHeader";
+import { Badge } from "@/components/ui/Badge";
+import { AbstractVisual } from "@/components/ui/AbstractVisual";
+import { SITE_CONFIG } from "@/data/site";
+
+export const metadata: Metadata = {
+  title: "About Me",
+  description:
+    "The story, vision, philosophy, and approach of George S. Thomas (THOMU) — entrepreneur, technology builder, AI orchestrator, and creator.",
+};
+
+const BIO_SECTIONS = [
+  {
+    number: "01",
+    title: "Who I Am",
+    accent: "cyan" as const,
+    content: [
+      "I am George S. Thomas, building and operating under the personal brand THOMU (online identity: thomudidnot), based in Kerala, India.",
+      "I identify primarily as an entrepreneur, technology builder, AI orchestrator, digital creator, video editor, business operator, investor, gamer, and lifelong learner. Rather than defining myself by academic titles or a single narrow job description, I focus on connecting ideas, systems, and real-world execution.",
+    ],
+  },
+  {
+    number: "02",
+    title: "My Background",
+    accent: "teal" as const,
+    content: [
+      "My path has been shaped by two complementary worlds: hands-on curiosity in computing, digital creation, and emerging technology on one side, and grounded exposure to real-world business operations through the Nedumpurath / NKT Group ecosystem on the other.",
+      "Spending time across both digital systems and physical commercial ventures taught me early that great technology only matters when it creates clarity, reliability, or leverage in the real world.",
+    ],
+  },
+  {
+    number: "03",
+    title: "My Vision",
+    accent: "gold" as const,
+    content: [
+      "My vision is to build an interconnected ecosystem of businesses, intelligent digital systems, and creative platforms that compound over decades.",
+      "I see AI not as a novelty, but as an orchestration layer—empowering small, focused teams and individual builders to operate with the precision and reach once reserved for large organizations.",
+    ],
+  },
+  {
+    number: "04",
+    title: "My Interests",
+    accent: "cyan" as const,
+    content: [
+      "My interests span Entrepreneurship, Artificial Intelligence, System Architecture, Automation, Self-Hosted Infrastructure, Business Operations, Investing, Content Creation, Video Editing, Gaming, and 3D Printing.",
+      "Every one of these domains feeds into the others: gaming sharpens strategic thinking, video editing refines pacing and storytelling, 3D printing bridges digital design with physical reality, and AI orchestration ties the digital stack together.",
+    ],
+  },
+  {
+    number: "05",
+    title: "My Approach to Building",
+    accent: "teal" as const,
+    content: [
+      "I am more interested in AI orchestration, system architecture, automation, and building useful products than in writing boilerplate code for its own sake.",
+      "My approach starts with defining the problem and the system boundary clearly, choosing modular tools that can evolve, keeping private data self-controlled, and iterating steadily from prototype to dependable asset.",
+    ],
+  },
+  {
+    number: "06",
+    title: "My Philosophy",
+    accent: "gold" as const,
+    content: [
+      "Everything I work on is anchored by one guiding line: “Dream in mind → Work in silence → Build with purpose → Leave a legacy.”",
+      "Ambition without quiet discipline turns into noise. Quiet work without purpose turns into busywork. Purposeful building, sustained over years, is what leaves something meaningful behind.",
+    ],
+  },
+  {
+    number: "07",
+    title: "My Long-Term Goals",
+    accent: "cyan" as const,
+    content: [
+      "Over the long term, I aim to modernize and expand real-world ventures within NKT Group, launch durable digital products and AI systems under the THOMU ecosystem, build a respected creative presence, and allocate capital wisely into lasting assets.",
+      "This website is designed to grow alongside that journey—documenting real work as it unfolds.",
+    ],
+  },
+];
+
+export default function AboutPage() {
+  return (
+    <div className="bg-[#0D0F12]">
+      {/* Header */}
+      <section className="relative overflow-hidden border-b border-white/[0.06] py-20 sm:py-28">
+        <div className="bg-grid-pattern pointer-events-none absolute inset-0 opacity-60" />
+        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid items-center gap-12 lg:grid-cols-12">
+            <div className="space-y-6 lg:col-span-7">
+              <SectionHeader
+                eyebrow="Biography & Identity"
+                title="George S. Thomas — THOMU"
+                description="Entrepreneur, Technology Builder, AI Orchestrator, and Digital Creator based in Kerala, India."
+                accent="cyan"
+              />
+              <div className="flex flex-wrap items-center gap-3 text-xs text-[#929DAA]">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#121820] px-3 py-1">
+                  <MapPin className="h-3.5 w-3.5 text-[#00BFA6]" />
+                  {SITE_CONFIG.location}
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#121820] px-3 py-1 font-mono">
+                  @{SITE_CONFIG.handle}
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-2 pt-1">
+                {SITE_CONFIG.roles.map((role) => (
+                  <Badge key={role} variant="neutral">
+                    {role}
+                  </Badge>
+                ))}
+              </div>
+            </div>
+
+            <div className="lg:col-span-5">
+              <AbstractVisual
+                pattern="orbital"
+                accent="cyan"
+                label="Identity Architecture // THOMU"
+                className="h-64 w-full sm:h-72"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 7 Structured Biography Sections */}
+      <section className="py-20 sm:py-24">
+        <div className="mx-auto max-w-5xl space-y-8 px-4 sm:px-6 lg:px-8">
+          {BIO_SECTIONS.map((section) => (
+            <article
+              key={section.number}
+              className="glass-panel rounded-2xl p-6 sm:p-8"
+            >
+              <div className="flex flex-wrap items-center gap-3">
+                <Badge variant={section.accent}>{section.number}</Badge>
+                <h2 className="text-2xl font-semibold tracking-tight text-[#F5F7FA]">
+                  {section.title}
+                </h2>
+              </div>
+              <div className="mt-4 space-y-3 text-base leading-relaxed text-[#929DAA]">
+                {section.content.map((paragraph, idx) => (
+                  <p key={idx}>{paragraph}</p>
+                ))}
+              </div>
+            </article>
+          ))}
+
+          {/* Next Navigation */}
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/[0.08] bg-[#121820] p-6 sm:p-8">
+            <div>
+              <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#D6B46A]">
+                Continue Exploring
+              </p>
+              <h3 className="mt-1 text-xl font-semibold text-[#F5F7FA]">
+                See the 12 domains &amp; active projects behind THOMU.
+              </h3>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <Link
+                href="/my-world"
+                className="inline-flex items-center gap-2 rounded-xl border border-[#00D9FF]/40 bg-[#00D9FF]/15 px-5 py-2.5 text-sm font-medium text-[#F5F7FA] transition hover:border-[#00D9FF]"
+              >
+                Explore My World
+                <ArrowRight className="h-4 w-4 text-[#00D9FF]" />
+              </Link>
+              <Link
+                href="/projects"
+                className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-[#171E26] px-5 py-2.5 text-sm font-medium text-[#929DAA] transition hover:text-[#F5F7FA]"
+              >
+                View Projects
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}

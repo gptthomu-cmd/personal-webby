@@ -1,0 +1,116 @@
+import { LearningPlatform, ResourceItem } from "@/types/content";
+
+export const LEARNING_PLATFORMS: LearningPlatform[] = [
+  {
+    name: "OpenAI Academy",
+    focus: "Applied AI workflows, prompting, and system design",
+    status: "Currently Learning",
+    url: "https://academy.openai.com",
+    notes: "Exploring structured AI workflows and practical orchestration patterns.",
+  },
+  {
+    name: "Claude Academy / Anthropic Docs",
+    focus: "Agentic patterns, tool use, and reasoning workflows",
+    status: "Currently Learning",
+    url: "https://docs.anthropic.com",
+    notes: "Studying clean tool-calling design and context management.",
+  },
+  {
+    name: "Google Skills",
+    focus: "Cloud fundamentals, AI tooling, and modern architecture",
+    status: "Currently Learning",
+    url: "https://www.cloudskillsboost.google",
+    notes: "Building structured understanding of cloud and AI platforms.",
+  },
+  {
+    name: "Hugging Face",
+    focus: "Open-weight models, local inference, and transformers",
+    status: "Researching",
+    url: "https://huggingface.co",
+    notes: "Tracking open-source models suitable for private local AI.",
+  },
+  {
+    name: "Kaggle",
+    focus: "Data exploration, notebooks, and applied ML concepts",
+    status: "Researching",
+    url: "https://www.kaggle.com",
+    notes: "Reference datasets and practical machine learning fundamentals.",
+  },
+  {
+    name: "Microsoft Learn",
+    focus: "Cloud architecture, identity, and TypeScript/systems",
+    status: "Researching",
+    url: "https://learn.microsoft.com",
+    notes: "Structured reference for enterprise-grade patterns.",
+  },
+  {
+    name: "Elements of AI",
+    focus: "Core AI foundations and conceptual clarity",
+    status: "Planned",
+    url: "https://www.elementsofai.com",
+    notes: "Foundational theory and clear mental models.",
+  },
+];
+
+export const PUBLIC_RESOURCES: ResourceItem[] = [
+  {
+    id: "res-nextjs",
+    title: "Next.js Documentation",
+    url: "https://nextjs.org/docs",
+    category: "Web & Systems",
+    description: "Official App Router, Server Components, and performance architecture guide.",
+    notes: "Core foundation for THOMU's public web interfaces.",
+  },
+  {
+    id: "res-ollama",
+    title: "Ollama",
+    url: "https://ollama.com",
+    category: "AI Tools",
+    description: "Run open-weight large language models locally on Linux and desktop hardware.",
+    notes: "Key component for private Local AI experiments in THOMU LAB.",
+  },
+  {
+    id: "res-n8n",
+    title: "n8n Workflow Automation",
+    url: "https://n8n.io",
+    category: "Productivity",
+    description: "Self-hostable visual workflow automation with AI agent nodes and webhooks.",
+    notes: "Aligned with self-hosted Ubuntu automation pipelines.",
+  },
+  {
+    id: "res-tailscale",
+    title: "Tailscale",
+    url: "https://tailscale.com",
+    category: "Web & Systems",
+    description: "Zero-config WireGuard mesh VPN for secure access to self-hosted servers.",
+    notes: "Clean private networking between devices and Ubuntu nodes.",
+  },
+  {
+    id: "res-huggingface",
+    title: "Hugging Face Hub",
+    url: "https://huggingface.co",
+    category: "Open Source",
+    description: "Central repository for open-source AI models, datasets, and demos.",
+  },
+  {
+    id: "res-postgres",
+    title: "PostgreSQL",
+    url: "https://www.postgresql.org",
+    category: "Open Source",
+    description: "Battle-tested open-source relational database for structured applications.",
+  },
+  {
+    id: "res-tailwind",
+    title: "Tailwind CSS",
+    url: "https://tailwindcss.com",
+    category: "Web & Systems",
+    description: "Utility-first CSS framework for consistent, responsive design systems.",
+  },
+  {
+    id: "res-openai-academy",
+    title: "OpenAI Academy",
+    url: "https://academy.openai.com",
+    category: "Learning",
+    description: "Curated AI engineering and applied workflow learning materials.",
+  },
+];

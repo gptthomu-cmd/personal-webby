@@ -1,0 +1,40 @@
+import { TechItem } from "@/types/content";
+
+export const TECH_TOPICS = [
+  { title: "Artificial Intelligence", description: "Applying foundation models and reasoning systems to augment research, strategy, and product creation." },
+  { title: "AI Agents", description: "Designing goal-oriented agents capable of planning, tool use, and structured execution." },
+  { title: "AI Orchestration", description: "Coordinating multiple models, prompts, and deterministic tools into cohesive workflows." },
+  { title: "Local AI", description: "Running open-weight models locally for privacy, speed, offline capability, and cost control." },
+  { title: "Cloud AI", description: "Leveraging frontier cloud models selectively when deep reasoning or multimodal scale is needed." },
+  { title: "LLMs", description: "Understanding model capabilities, context windows, structured outputs, and evaluation." },
+  { title: "RAG Systems", description: "Connecting personal knowledge bases and documents to semantic retrieval pipelines." },
+  { title: "Automation", description: "Connecting APIs, webhooks, and background workers to eliminate repetitive manual operations." },
+  { title: "Self-Hosted Infrastructure", description: "Managing private Ubuntu servers, containers, and internal services for full digital sovereignty." },
+  { title: "Linux & Ubuntu", description: "Using Ubuntu Server as the dependable backbone for private services and automation." },
+  { title: "Servers & Networking", description: "Designing secure private mesh networks, reverse proxies, and isolated service boundaries." },
+  { title: "Web Development", description: "Crafting fast, responsive, SEO-ready web interfaces with modern React and Next.js." },
+  { title: "Application Development", description: "Building modular full-stack applications with clean state and API contracts." },
+  { title: "APIs & Integrations", description: "Bridging disparate tools and services through typed REST/webhook interfaces." },
+  { title: "Databases", description: "Structuring relational and local-first storage for personal and business systems." },
+  { title: "Cybersecurity", description: "Applying least-privilege, input sanitization, rate limiting, and strict public/private separation." },
+  { title: "Open-Source Technology", description: "Leveraging transparent, community-driven software ecosystems without vendor lock-in." },
+  { title: "Emerging Technology", description: "Tracking shifts in spatial computing, 3D printing, EV infrastructure, and hardware prototyping." },
+];
+
+export const TECH_STACK: TechItem[] = [
+  { name: "Next.js & React", domain: "Web & Product UI", usage: "active", classification: "Actively using", description: "Primary framework for building fast, modular web applications and digital headquarters." },
+  { name: "TypeScript", domain: "Language & Schemas", usage: "active", classification: "Actively using", description: "Type-safe application logic and maintainable content schemas." },
+  { name: "JavaScript", domain: "Web Scripting", usage: "active", classification: "Actively using", description: "Core browser and runtime scripting across web and automation workflows." },
+  { name: "Tailwind CSS", domain: "Design Systems", usage: "active", classification: "Actively using", description: "Consistent dark-mode UI engineering with precision spacing." },
+  { name: "Vercel", domain: "Deployment", usage: "active", classification: "Actively using", description: "Production hosting and edge delivery for public web properties." },
+  { name: "GitHub", domain: "Version Control", usage: "active", classification: "Actively using", description: "Source control, branching, and collaborative code workflows." },
+  { name: "Ubuntu Server", domain: "Self-Hosted Infra", usage: "active", classification: "Actively using", description: "Private server environment for self-hosted services and experiments." },
+  { name: "Docker & Docker Compose", domain: "Containers", usage: "exploring", classification: "Experimenting", description: "Containerizing self-hosted services for reproducible deployments." },
+  { name: "Ollama", domain: "Local AI", usage: "exploring", classification: "Experimenting", description: "Running open-weight models locally for private inference." },
+  { name: "n8n", domain: "Automation", usage: "exploring", classification: "Experimenting", description: "Self-hosted workflow automation connecting APIs and AI nodes." },
+  { name: "PostgreSQL", domain: "Databases", usage: "exploring", classification: "Learning", description: "Relational data modeling for future CMS and Life OS backends." },
+  { name: "SQLite", domain: "Local Storage", usage: "exploring", classification: "Learning", description: "Lightweight embedded storage for local-first utilities and prototypes." },
+  { name: "Python", domain: "AI & Scripting", usage: "exploring", classification: "Learning", description: "Scripting, data workflows, and AI agent experimentation." },
+  { name: "Tailscale & WireGuard", domain: "Networking", usage: "exploring", classification: "Researching", description: "Encrypted private mesh networking for remote server access." },
+  { name: "Open-Source AI Tools", domain: "AI Ecosystem", usage: "exploring", classification: "Interested in", description: "Evaluating open-source agent frameworks, vector stores, and RAG tooling." },
+];
