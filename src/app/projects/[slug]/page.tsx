@@ -74,6 +74,13 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-2 font-mono text-xs text-[#929DAA]">
+          <Link href="/" className="hover:text-[#00D9FF]">Home</Link>
+          <span>/</span>
+          <Link href="/projects" className="hover:text-[#00D9FF]">Projects</Link>
+          <span>/</span>
+          <span className="text-[#F5F7FA]">{project.name}</span>
+        </nav>
         <Link
           href="/projects"
           className="inline-flex items-center gap-2 text-sm text-[#929DAA] transition hover:text-[#00D9FF]"

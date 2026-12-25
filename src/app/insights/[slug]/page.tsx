@@ -71,6 +71,13 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+        <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-2 font-mono text-xs text-[#929DAA]">
+          <Link href="/" className="hover:text-[#00D9FF]">Home</Link>
+          <span>/</span>
+          <Link href="/insights" className="hover:text-[#00D9FF]">Insights</Link>
+          <span>/</span>
+          <span className="truncate text-[#F5F7FA]">{article.title}</span>
+        </nav>
         <Link
           href="/insights"
           className="inline-flex items-center gap-2 text-sm text-[#929DAA] transition hover:text-[#00D9FF]"
