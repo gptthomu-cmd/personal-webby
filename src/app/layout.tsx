@@ -63,6 +63,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
+    creator: "@thomudidnot",
     title: "THOMU — George S. Thomas",
     description: SITE_CONFIG.heroDescription,
   },
@@ -105,6 +106,7 @@ export default function RootLayout({
           "https://www.instagram.com/george.s.thomas/",
           "https://www.linkedin.com/in/george-s-thomas-a64b91405/",
           "https://github.com/gptthomu-cmd",
+          "https://x.com/thomudidnot",
         ],
       },
       {

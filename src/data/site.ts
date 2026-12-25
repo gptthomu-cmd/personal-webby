@@ -87,9 +87,9 @@ export const SOCIAL_LINKS: SocialLink[] = [
   {
     id: "x",
     name: "X (Twitter)",
-    handle: "Handle Configurable",
-    url: null,
-    configured: false,
+    handle: "@thomudidnot",
+    url: "https://x.com/thomudidnot",
+    configured: true,
     description: "Short-form notes on AI orchestration, systems thinking, and building.",
   },
 ];
