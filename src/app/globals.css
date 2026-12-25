@@ -2,15 +2,15 @@
 
 :root {
   --bg-primary: #0d0f12;
-  --bg-secondary: #121820;
-  --bg-surface: #171e26;
+  --bg-secondary: #11161d;
+  --bg-surface: #151c24;
   --accent-cyan: #00d9ff;
-  --accent-teal: #00bfa6;
-  --accent-gold: #d6b46a;
+  --accent-teal: #14b8a6;
+  --accent-gold: #d6b36a;
   --text-primary: #f5f7fa;
   --text-secondary: #929daa;
   --border-subtle: rgba(245, 247, 250, 0.08);
-  --border-hover: rgba(0, 217, 255, 0.28);
+  --border-hover: rgba(0, 217, 255, 0.25);
 }
 
 @theme inline {

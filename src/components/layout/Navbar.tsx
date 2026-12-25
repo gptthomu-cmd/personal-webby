@@ -13,13 +13,25 @@ export function Navbar() {
   const [exploreOpen, setExploreOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setSearchOpen((prev) => !prev);
+      }
+      if (e.key === "Escape") {
+        setExploreOpen(false);
+        setMobileOpen(false);
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -40,7 +52,14 @@ export function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 w-full border-b border-white/[0.06] bg-[#0D0F12]/80 backdrop-blur-xl">
+      <header
+        className={cn(
+          "sticky top-0 z-40 w-full border-b transition-colors duration-200 backdrop-blur-xl",
+          scrolled
+            ? "border-white/[0.1] bg-[#0D0F12]/90 shadow-[0_8px_30px_rgba(0,0,0,0.4)]"
+            : "border-white/[0.06] bg-[#0D0F12]/75"
+        )}
+      >
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           {/* Brand */}
           <Link
