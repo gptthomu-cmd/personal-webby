@@ -1,83 +1,66 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import { Geist, Geist_Mono, Noto_Sans_Malayalam } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
+import Script from "next/script";
 import "./globals.css";
+import { LanguageProvider } from "@/context/LanguageContext";
+import { SceneWrapper } from "@/components/three/SceneWrapper";
+import { SmoothScroll } from "@/components/layout/SmoothScroll";
 import { Navbar } from "@/components/layout/Navbar";
-import { Footer } from "@/components/layout/Footer";
-import { BackToTop } from "@/components/layout/BackToTop";
-import { LoadingIntro } from "@/components/layout/LoadingIntro";
-import { ScrollProgress } from "@/components/layout/ScrollProgress";
-import { AskThomuWidget } from "@/components/layout/AskThomuWidget";
-import { SITE_CONFIG } from "@/data/site";
+import { JsonLd } from "@/components/seo/JsonLd";
 
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
+const geistSans = Geist({
+  variable: "--font-geist-sans",
   subsets: ["latin"],
   display: "swap",
 });
 
-const inter = Inter({
-  variable: "--font-inter",
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
   subsets: ["latin"],
   display: "swap",
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-jetbrains-mono",
-  subsets: ["latin"],
+const notoMalayalam = Noto_Sans_Malayalam({
+  variable: "--font-noto-malayalam",
+  subsets: ["malayalam", "latin"],
   display: "swap",
 });
 
 export const viewport: Viewport = {
-  themeColor: "#0D0F12",
+  themeColor: "#050507",
   colorScheme: "dark",
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE_CONFIG.domain),
+  metadataBase: new URL("https://georgesthomas.in"),
   title: {
-    default: "THOMU — George S. Thomas | Entrepreneur, Technology Builder & AI Orchestrator",
-    template: "%s | THOMU",
+    default: "George S. Thomas — Founder, Nedumpurath Group & Systems Builder",
+    template: "%s | George S. Thomas",
   },
-  description: SITE_CONFIG.heroDescription,
-  keywords: [
-    "THOMU",
-    "George S. Thomas",
-    "thomudidnot",
-    "Entrepreneur",
-    "Technology Builder",
-    "AI Orchestrator",
-    "Digital Creator",
-    "Kerala",
-    "India",
-    "AI Systems",
-    "NKT Group",
-  ],
-  authors: [{ name: SITE_CONFIG.fullName }],
-  creator: SITE_CONFIG.fullName,
+  description:
+    "Managing Director at Nedumpurath Group in Thodupuzha, Kerala. Building EV charging infrastructure, self-hosted AI systems, and digital craft.",
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
     type: "website",
-    locale: "en_US",
-    url: SITE_CONFIG.domain,
-    siteName: "THOMU",
-    title: "THOMU — Building Ideas. Creating Systems. Shaping the Future.",
-    description: SITE_CONFIG.heroDescription,
+    locale: "en_IN",
+    url: "https://georgesthomas.in",
+    siteName: "George S. Thomas",
+    title: "George S. Thomas — Founder, Nedumpurath Group & Systems Builder",
+    description:
+      "Managing Director at Nedumpurath Group in Thodupuzha, Kerala. Building EV charging infrastructure, self-hosted AI systems, and digital craft.",
   },
   twitter: {
     card: "summary_large_image",
-    creator: "@thomudidnot",
-    title: "THOMU — George S. Thomas",
-    description: SITE_CONFIG.heroDescription,
+    title: "George S. Thomas",
+    description:
+      "Managing Director at Nedumpurath Group. EV infrastructure, self-hosted AI systems, and digital craft.",
   },
   robots: {
     index: true,
     follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
   },
   verification: {
     google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
@@ -89,88 +72,33 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "Person",
-        name: SITE_CONFIG.fullName,
-        alternateName: [SITE_CONFIG.brandName, SITE_CONFIG.handle],
-        url: SITE_CONFIG.domain,
-        description: SITE_CONFIG.heroDescription,
-        jobTitle: "Entrepreneur, Technology Builder & AI Orchestrator",
-        homeLocation: {
-          "@type": "Place",
-          name: "Kerala, India",
-        },
-        address: {
-          "@type": "PostalAddress",
-          addressRegion: "Kerala",
-          addressCountry: "IN",
-        },
-        affiliation: {
-          "@type": "Organization",
-          name: "Nedumpurath Group / NKT Groups",
-          address: {
-            "@type": "PostalAddress",
-            addressLocality: "Thodupuzha",
-            addressRegion: "Kerala",
-            addressCountry: "IN",
-          },
-        },
-        knowsAbout: [
-          "Entrepreneurship",
-          "Artificial Intelligence",
-          "AI Orchestration",
-          "System Architecture",
-          "Automation",
-          "Digital Systems",
-          "Business Operations",
-          "Video Editing",
-          "Digital Creation",
-          "3D Printing",
-          "Self-Hosted Infrastructure",
-          "Investing",
-          "EV Charging Infrastructure",
-        ],
-        sameAs: [
-          "https://www.instagram.com/george.s.thomas/",
-          "https://www.linkedin.com/in/george-s-thomas-a64b91405/",
-          "https://github.com/gptthomu-cmd",
-          "https://x.com/thomudidnot",
-        ],
-      },
-      {
-        "@type": "WebSite",
-        name: "THOMU",
-        url: SITE_CONFIG.domain,
-        description: SITE_CONFIG.heroDescription,
-        potentialAction: {
-          "@type": "SearchAction",
-          target: `${SITE_CONFIG.domain.replace(/\/$/, "")}/search?q={search_term_string}`,
-          "query-input": "required name=search_term_string",
-        },
-      },
-    ],
-  };
+  const cfBeaconToken = process.env.NEXT_PUBLIC_CF_BEACON_TOKEN;
+  const isVercel = Boolean(process.env.VERCEL || process.env.NEXT_PUBLIC_VERCEL_ENV);
 
   return (
     <html
       lang="en"
-      className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${notoMalayalam.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col bg-[#0D0F12] text-[#F5F7FA]">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
-        <LoadingIntro />
-        <ScrollProgress />
-        <Navbar />
-        <main className="flex-1">{children}</main>
-        <Footer />
-        <AskThomuWidget />
-        <BackToTop />
+      <body className="min-h-full bg-[#050507] text-[#F5F5F7]">
+        <JsonLd />
+        <LanguageProvider>
+          <SmoothScroll />
+          <SceneWrapper />
+          <div className="relative z-10 flex min-h-screen flex-col">
+            <Navbar />
+            <main className="flex-1">{children}</main>
+          </div>
+        </LanguageProvider>
+        {isVercel && <Analytics />}
+        {cfBeaconToken && (
+          <Script
+            defer
+            src="https://static.cloudflareinsights.com/beacon.min.js"
+            data-cf-beacon={JSON.stringify({ token: cfBeaconToken })}
+            strategy="afterInteractive"
+          />
+        )}
       </body>
     </html>
   );

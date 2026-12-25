@@ -1,45 +1,32 @@
-# THOMU — George S. Thomas
-> Official personal digital headquarters of George S. Thomas (THOMU / thomudidnot), based in Kerala, India.
+# George S. Thomas (THOMU)
+> Official flagship website: https://georgesthomas.in (also georgesthomas.com)
 
 ## Identity
-- Brand: THOMU
-- Full Name: George S. Thomas
-- Online Handle: thomudidnot
-- Location: Kerala, India
-- Positioning: Entrepreneur, Technology Builder, AI Orchestrator, Business Operator, Digital Creator, Video Editor, Investor, Gamer, Lifelong Learner
-- Philosophy: "Dream in mind -> Work in silence -> Build with purpose -> Leave a legacy."
+- Name: George S. Thomas (online handle: THOMU / thomudidnot)
+- Role: Managing Director, Nedumpurath Group (NKT Group) · Founder & Systems Builder
+- Location: Thodupuzha, Kerala, India
+- Philosophy: "Dream in mind. Work in silence. Build with purpose. Leave a legacy."
+- Contact: georgesthomasnedumpurath@gmail.com
 
-## Ventures & Business Ecosystem
-- Nedumpurath Group / NKT Groups (Thodupuzha, Kerala, India)
-- NKT Vessels House (Legacy commercial & retail operations)
-- Nedumpurath Towers (Commercial property & real estate infrastructure)
-- NKT Charge Hub (EV charging & clean mobility infrastructure initiative)
+## Nedumpurath Group (NKT Group) — Ventures
+- **NKT Charge Hub** (Live EV Infrastructure): 90 kW dual-gun CCS2 DC fast charging station + 3.3 kW 16A AC charging point at Nedumpurath Towers, Thodupuzha City Centre (opposite Josco Jewellery), operated with IonGrid Energy Solutions on OCPP 1.6J/2.0.1 standards. URL: https://charge.nktgroup.in
+- **Nedumpurath Towers**: Prime commercial complex in Thodupuzha City Centre, opposite Josco Jewellery — home to retail spaces and NKT Charge Hub. URL: https://nktgroup.in
+- **NKT Vessels House**: Legacy family retail enterprise serving Thodupuzha.
+- **Thomonson Warehouse**: Commercial warehousing and operational storage.
 
-## Key Projects & Systems
-- THOMU Life OS (/projects/thomu-life-os) — Personal operating system for goals and execution
-- THOMU AI CFO (/projects/thomu-ai-cfo) — AI-assisted financial intelligence architecture
-- Apex Creator OS (/projects/apex-creator-os) — Creator production & video editing pipeline
-- My_AI_OS (/projects/my-ai-os) — Personal AI orchestration environment
-- THOMU Second Brain (/projects/thomu-second-brain) — Knowledge & research architecture
-- THOMU AI Automation Ecosystem (/projects/thomu-ai-automation-ecosystem) — Self-hosted workflow pipelines
-- THOMU LAB (/projects/thomu-lab) — Experimental R&D, local AI, and 3D printing sandbox
-- NKT Group OS (/projects/nkt-group-os) — Digital modernization vision for NKT Groups
-- THOMU Digital Ecosystem (/projects/thomu-digital-ecosystem) — Public digital headquarters
+## Systems, Homelab & Creative Lab
+- **THOMU OS & nkt-fin-os** (Building): Private self-hosted Personal & Business Financial OS merged with a Second Brain (double-entry ledgers, Five Pockets cash-flow architecture, AI CFO analytics, human sign-off).
+- **24/7 Self-Hosted Homelab** (Active): Ubuntu Server 24.04 LTS on Lenovo ThinkCentre M920q running Docker, Ollama, Open WebUI, n8n, Tailscale, and Cloudflare Tunnels.
+- **Business Automation & EV Telemetry** (In Progress): WhatsApp Business AI routing, OCPI integration planning, and operational dashboards.
+- **Private Cloud & Silent NAS** (Planned): NVMe hot tiers + Wake-on-Demand cold storage via MergerFS, SnapRAID, and WireGuard.
+- **Creative Lab**: VFX & Cinematography (After Effects, Blender, DaVinci Resolve), 3D Printing & Prototyping, and EV & Mobility Ecosystem.
 
-## Verified Public Profiles
+## Official Profiles
+- LinkedIn: https://in.linkedin.com/in/george-s-thomas-a64b91405
 - Instagram: https://www.instagram.com/george.s.thomas/
-- LinkedIn: https://www.linkedin.com/in/george-s-thomas-a64b91405/
-- GitHub: https://github.com/gptthomu-cmd
-- X (Twitter): https://x.com/thomudidnot
+- YouTube: https://www.youtube.com/@thomudidnot
+- Facebook: https://m.facebook.com/profile.php?id=100016635937972
 
-## Core Pages
-- / — Home
-- /about — Biography & Public FAQ
-- /my-world — Interactive Ecosystem & 12 Domains
-- /projects — Full Project Portfolio
-- /ventures — Business & Ventures (NKT Groups, Thodupuzha)
-- /technology — Technology & AI Stack
-- /creator — Creator Studio
-- /insights — Essays & Notes
-- /now — Current Focus
-- /contact — Direct Contact & Enquiries
+## Pages
+- `/` — Flagship 3D & Bento Headquarters
+- `/privacy` — Bilingual (EN / Malayalam) India DPDPA Privacy Notice

@@ -1,0 +1,71 @@
+import { SITE_LINKS } from "@/data/site-content";
+
+export function JsonLd() {
+  const graph = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Person",
+        "@id": `${SITE_LINKS.canonicalDomain}/#person`,
+        name: "George S. Thomas",
+        alternateName: ["THOMU", "thomudidnot"],
+        jobTitle: "Managing Director, Nedumpurath Group & Systems Builder",
+        url: SITE_LINKS.canonicalDomain,
+        email: `mailto:${SITE_LINKS.email}`,
+        worksFor: {
+          "@id": `${SITE_LINKS.canonicalDomain}/#organization`,
+        },
+        address: {
+          "@type": "PostalAddress",
+          addressLocality: "Thodupuzha",
+          addressRegion: "Kerala",
+          addressCountry: "IN",
+        },
+        sameAs: [
+          SITE_LINKS.socials.linkedin,
+          SITE_LINKS.socials.instagram,
+          SITE_LINKS.socials.youtube,
+          SITE_LINKS.socials.facebook,
+        ],
+      },
+      {
+        "@type": "Organization",
+        "@id": `${SITE_LINKS.canonicalDomain}/#organization`,
+        name: "Nedumpurath Group (NKT Group)",
+        url: SITE_LINKS.nktGroup.website,
+        founder: "N.K. Thomas",
+        address: {
+          "@type": "PostalAddress",
+          addressLocality: "Thodupuzha",
+          addressRegion: "Kerala",
+          addressCountry: "IN",
+        },
+      },
+      {
+        "@type": ["LocalBusiness", "AutomotiveBusiness"],
+        "@id": `${SITE_LINKS.canonicalDomain}/#nkt-charge-hub`,
+        name: "NKT Charge Hub",
+        description:
+          "90 kW dual-gun CCS2 DC fast charging station and 3.3 kW 16A AC charging point at Nedumpurath Towers, operated with IonGrid Energy Solutions on OCPP 1.6J/2.0.1 standards.",
+        url: SITE_LINKS.chargeHub.website,
+        parentOrganization: {
+          "@id": `${SITE_LINKS.canonicalDomain}/#organization`,
+        },
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: "Nedumpurath Towers, Thodupuzha City Centre, opposite Josco Jewellery",
+          addressLocality: "Thodupuzha",
+          addressRegion: "Kerala",
+          addressCountry: "IN",
+        },
+      },
+    ],
+  };
+
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(graph) }}
+    />
+  );
+}
