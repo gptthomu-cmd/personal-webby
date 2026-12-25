@@ -6,6 +6,7 @@ import { Footer } from "@/components/layout/Footer";
 import { BackToTop } from "@/components/layout/BackToTop";
 import { LoadingIntro } from "@/components/layout/LoadingIntro";
 import { ScrollProgress } from "@/components/layout/ScrollProgress";
+import { AskThomuWidget } from "@/components/layout/AskThomuWidget";
 import { SITE_CONFIG } from "@/data/site";
 
 const spaceGrotesk = Space_Grotesk({
@@ -96,12 +97,42 @@ export default function RootLayout({
         name: SITE_CONFIG.fullName,
         alternateName: [SITE_CONFIG.brandName, SITE_CONFIG.handle],
         url: SITE_CONFIG.domain,
+        description: SITE_CONFIG.heroDescription,
         jobTitle: "Entrepreneur, Technology Builder & AI Orchestrator",
+        homeLocation: {
+          "@type": "Place",
+          name: "Kerala, India",
+        },
         address: {
           "@type": "PostalAddress",
           addressRegion: "Kerala",
           addressCountry: "IN",
         },
+        affiliation: {
+          "@type": "Organization",
+          name: "Nedumpurath Group / NKT Groups",
+          address: {
+            "@type": "PostalAddress",
+            addressLocality: "Thodupuzha",
+            addressRegion: "Kerala",
+            addressCountry: "IN",
+          },
+        },
+        knowsAbout: [
+          "Entrepreneurship",
+          "Artificial Intelligence",
+          "AI Orchestration",
+          "System Architecture",
+          "Automation",
+          "Digital Systems",
+          "Business Operations",
+          "Video Editing",
+          "Digital Creation",
+          "3D Printing",
+          "Self-Hosted Infrastructure",
+          "Investing",
+          "EV Charging Infrastructure",
+        ],
         sameAs: [
           "https://www.instagram.com/george.s.thomas/",
           "https://www.linkedin.com/in/george-s-thomas-a64b91405/",
@@ -138,6 +169,7 @@ export default function RootLayout({
         <Navbar />
         <main className="flex-1">{children}</main>
         <Footer />
+        <AskThomuWidget />
         <BackToTop />
       </body>
     </html>

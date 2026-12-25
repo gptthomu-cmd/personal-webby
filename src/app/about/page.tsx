@@ -79,9 +79,54 @@ const BIO_SECTIONS = [
   },
 ];
 
+const PUBLIC_FAQS = [
+  {
+    question: "Who is THOMU (George S. Thomas)?",
+    answer:
+      "THOMU is the personal brand and digital headquarters of George S. Thomas (online handle: thomudidnot), an entrepreneur, technology builder, AI orchestrator, business operator, and digital creator based in Kerala, India.",
+  },
+  {
+    question: "What does THOMU focus on building?",
+    answer:
+      "Rather than traditional software engineering, THOMU focuses on AI orchestration, interconnected personal and business systems (such as THOMU Life OS, My_AI_OS, Apex Creator OS, and THOMU Second Brain), automation, creative storytelling, and long-term business assets.",
+  },
+  {
+    question: "What is NKT Groups in Thodupuzha?",
+    answer:
+      "Nedumpurath Group / NKT Groups is the family and entrepreneurial business ecosystem based in Thodupuzha, Kerala, encompassing NKT Vessels House (retail), Nedumpurath Towers (commercial property), and the NKT Charge Hub EV infrastructure initiative.",
+  },
+  {
+    question: "What is THOMU's guiding philosophy?",
+    answer:
+      "Dream in mind → Work in silence → Build with purpose → Leave a legacy.",
+  },
+  {
+    question: "How can I contact or collaborate with George S. Thomas?",
+    answer:
+      "You can reach out directly through the Contact page on this website or connect via verified profiles on LinkedIn, Instagram (@george.s.thomas), GitHub (@gptthomu-cmd), and X (@thomudidnot).",
+  },
+];
+
 export default function AboutPage() {
+  const faqJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: PUBLIC_FAQS.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.answer,
+      },
+    })),
+  };
+
   return (
     <div className="bg-[#0D0F12]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+      />
       {/* Header */}
       <section className="relative overflow-hidden border-b border-white/[0.06] py-20 sm:py-28">
         <div className="bg-grid-pattern pointer-events-none absolute inset-0 opacity-60" />
@@ -145,6 +190,25 @@ export default function AboutPage() {
               </div>
             </article>
           ))}
+
+          {/* Public FAQ for People & Search Engines */}
+          <div className="space-y-4 pt-6">
+            <h2 className="text-2xl font-semibold tracking-tight text-[#F5F7FA]">
+              Public Profile &amp; Frequently Asked Questions
+            </h2>
+            <div className="space-y-3">
+              {PUBLIC_FAQS.map((faq) => (
+                <div key={faq.question} className="glass-panel rounded-2xl p-5 sm:p-6">
+                  <h3 className="text-base font-semibold text-[#F5F7FA]">
+                    {faq.question}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[#929DAA]">
+                    {faq.answer}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
 
           {/* Next Navigation */}
           <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/[0.08] bg-[#121820] p-6 sm:p-8">
