@@ -9,8 +9,8 @@ The official digital headquarters for **THOMU (George S. Thomas)** — entrepren
 ## Architecture & Tech Stack
 
 - **Framework:** Next.js (App Router) + React + TypeScript
-- **Styling:** Tailwind CSS v4 with a custom Dark Premium Futuristic design system (`#0D0F12` obsidian background, `#121820` secondary, `#171E26` surface, `#00D9FF` cyan, `#00BFA6` teal, `#D6B46A` gold)
-- **Icons & Motion:** `lucide-react` & `framer-motion` (with `prefers-reduced-motion` support)
+- **Styling:** Tailwind CSS v4 with a custom Dark Premium Futuristic design system (`#0D0F12` deep black, `#11161D` secondary, `#151C24` surface, `#00D9FF` cyan, `#14B8A6` teal, `#D6B36A` gold)
+- **3D & Motion:** Lazy-loaded Three.js WebGL 3D network visualization (`src/components/home/ThreeNetwork.tsx` with automatic SVG fallback when WebGL is unavailable), `framer-motion` (`Reveal`, `MagneticButton`, `BorderTrail`, `SpotlightCard`), and `lucide-react` icons (all respecting `prefers-reduced-motion`)
 - **Content Architecture:** Strongly typed modular schemas in `src/types/content.ts` backed by structured local data in `src/data/` — designed for seamless future migration to PostgreSQL / CMS / private admin panel.
 
 ## Routes Implemented

@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/Badge";
 import { AbstractVisual } from "@/components/ui/AbstractVisual";
 import { SpotlightCard } from "@/components/motion/SpotlightCard";
 import { BorderTrail } from "@/components/motion/BorderTrail";
+import { Reveal } from "@/components/motion/Reveal";
 import { SITE_CONFIG } from "@/data/site";
 import { PROJECTS } from "@/data/projects";
 import { WORLD_DOMAINS } from "@/data/world";
@@ -28,7 +29,7 @@ export default function HomePage() {
 
       {/* 1. Introductory Section — Who I Am */}
       <section id="intro" className="border-b border-white/[0.06] bg-[#0D0F12] py-20 sm:py-28">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <Reveal className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid items-start gap-12 lg:grid-cols-12">
             <div className="space-y-6 lg:col-span-7">
               <SectionHeader
@@ -87,12 +88,12 @@ export default function HomePage() {
               </div>
             </div>
           </div>
-        </div>
+        </Reveal>
       </section>
 
       {/* 2. Featured Projects */}
       <section className="border-b border-white/[0.06] bg-[#121820]/60 py-20 sm:py-28">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <Reveal className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
             <SectionHeader
               eyebrow="Selected Systems"
@@ -151,7 +152,7 @@ export default function HomePage() {
               </SpotlightCard>
             ))}
           </div>
-        </div>
+        </Reveal>
       </section>
 
       {/* 3. Identity & Interests (My World Preview) */}

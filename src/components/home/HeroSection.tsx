@@ -1,21 +1,25 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowDown, ArrowRight, Compass, Layers, Mail } from "lucide-react";
 import { SITE_CONFIG } from "@/data/site";
 import { BorderTrail } from "@/components/motion/BorderTrail";
 import { MagneticButton } from "@/components/motion/MagneticButton";
+import { AbstractVisual } from "@/components/ui/AbstractVisual";
 
-interface Particle {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  r: number;
-  alpha: number;
-}
+const ThreeNetwork = dynamic(() => import("@/components/home/ThreeNetwork"), {
+  ssr: false,
+  loading: () => (
+    <AbstractVisual
+      pattern="nodes"
+      accent="cyan"
+      className="h-full w-full border-0"
+    />
+  ),
+});
 
 const ROTATING_ROLES = [
   "Entrepreneur",
@@ -28,12 +32,9 @@ const ROTATING_ROLES = [
 ];
 
 export function HeroSection() {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const pointerRef = useRef({ x: 0, y: 0 });
   const [roleIndex, setRoleIndex] = useState(0);
   const shouldReduceMotion = useReducedMotion();
 
-  // Animated identity keywords rotation
   useEffect(() => {
     if (shouldReduceMotion) return;
     const interval = setInterval(() => {
@@ -41,153 +42,6 @@ export function HeroSection() {
     }, 2600);
     return () => clearInterval(interval);
   }, [shouldReduceMotion]);
-
-  // Interactive 3D wireframe + subtle background particles inside dedicated right stage
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    let animId = 0;
-    let width = (canvas.width = canvas.offsetWidth);
-    let height = (canvas.height = canvas.offsetHeight);
-
-    const handleResize = () => {
-      if (!canvas) return;
-      width = canvas.width = canvas.offsetWidth;
-      height = canvas.height = canvas.offsetHeight;
-    };
-    window.addEventListener("resize", handleResize);
-
-    const particles: Particle[] = Array.from({ length: 28 }).map(() => ({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      vx: (Math.random() - 0.5) * 0.22,
-      vy: (Math.random() - 0.5) * 0.22,
-      r: Math.random() * 1.4 + 0.5,
-      alpha: Math.random() * 0.35 + 0.12,
-    }));
-
-    const phi = (1 + Math.sqrt(5)) / 2;
-    const rawVerts: [number, number, number][] = [
-      [-1, phi, 0], [1, phi, 0], [-1, -phi, 0], [1, -phi, 0],
-      [0, -1, phi], [0, 1, phi], [0, -1, -phi], [0, 1, -phi],
-      [phi, 0, -1], [phi, 0, 1], [-phi, 0, -1], [-phi, 0, 1],
-    ];
-    const edges: [number, number][] = [
-      [0, 11], [0, 5], [0, 1], [0, 7], [0, 10],
-      [1, 5], [5, 11], [11, 10], [10, 7], [7, 1],
-      [3, 9], [3, 4], [3, 2], [3, 6], [3, 8],
-      [4, 9], [2, 4], [6, 2], [8, 6], [9, 8],
-      [5, 9], [11, 4], [10, 2], [7, 6], [1, 8],
-    ];
-
-    let angleX = 0.45;
-    let angleY = 0.25;
-
-    const render = () => {
-      ctx.clearRect(0, 0, width, height);
-
-      // Subtle particles
-      for (const p of particles) {
-        if (!shouldReduceMotion) {
-          p.x += p.vx;
-          p.y += p.vy;
-          if (p.x < 0) p.x = width;
-          if (p.x > width) p.x = 0;
-          if (p.y < 0) p.y = height;
-          if (p.y > height) p.y = 0;
-        }
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(0, 217, 255, ${p.alpha})`;
-        ctx.fill();
-      }
-
-      const cx = width * 0.5;
-      const cy = height * 0.5;
-      const scale = Math.min(width, height) * 0.22;
-
-      if (!shouldReduceMotion) {
-        angleX += 0.0028 + pointerRef.current.y * 0.004;
-        angleY += 0.004 + pointerRef.current.x * 0.004;
-      }
-
-      const cosX = Math.cos(angleX);
-      const sinX = Math.sin(angleX);
-      const cosY = Math.cos(angleY);
-      const sinY = Math.sin(angleY);
-
-      const projected = rawVerts.map(([x, y, z]) => {
-        const x1 = x * cosY - z * sinY;
-        const z1 = x * sinY + z * cosY;
-        const y2 = y * cosX - z1 * sinX;
-        const z2 = y * sinX + z1 * cosX;
-        const perspective = 4 / (4 - z2 * 0.35);
-        return {
-          x: cx + x1 * scale * perspective,
-          y: cy + y2 * scale * perspective,
-          z: z2,
-        };
-      });
-
-      // Restrained orbital rings
-      ctx.beginPath();
-      ctx.arc(cx, cy, scale * 1.95, 0, Math.PI * 2);
-      ctx.strokeStyle = "rgba(20, 184, 166, 0.16)";
-      ctx.lineWidth = 1;
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.arc(cx, cy, scale * 1.48, 0, Math.PI * 2);
-      ctx.strokeStyle = "rgba(214, 179, 106, 0.18)";
-      ctx.setLineDash([4, 6]);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      for (const [a, b] of edges) {
-        const pa = projected[a];
-        const pb = projected[b];
-        const depthAlpha = Math.max(0.14, Math.min(0.65, ((pa.z + pb.z) / 4 + 0.5) * 0.45));
-        ctx.beginPath();
-        ctx.moveTo(pa.x, pa.y);
-        ctx.lineTo(pb.x, pb.y);
-        ctx.strokeStyle = `rgba(0, 217, 255, ${depthAlpha})`;
-        ctx.lineWidth = 1.15;
-        ctx.stroke();
-      }
-
-      for (const p of projected) {
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, 2.3, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(245, 247, 250, 0.8)";
-        ctx.fill();
-      }
-
-      if (!shouldReduceMotion) {
-        animId = requestAnimationFrame(render);
-      }
-    };
-
-    render();
-
-    return () => {
-      cancelAnimationFrame(animId);
-      window.removeEventListener("resize", handleResize);
-    };
-  }, [shouldReduceMotion]);
-
-  const handleStagePointer = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-    const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-    pointerRef.current = { x: nx, y: ny };
-  };
-
-  const resetStagePointer = () => {
-    pointerRef.current = { x: 0, y: 0 };
-  };
 
   return (
     <section className="relative flex min-h-[calc(100vh-4rem)] items-center overflow-hidden border-b border-white/[0.06] bg-[#0D0F12]">
@@ -287,20 +141,12 @@ export function HeroSection() {
             </div>
           </div>
 
-          {/* Right Column: Interactive 3D Geometric Stage */}
+          {/* Right Column: Lazy-Loaded Three.js 3D Network Stage */}
           <div className="lg:col-span-5">
-            <div
-              onMouseMove={handleStagePointer}
-              onMouseLeave={resetStagePointer}
-              className="glass-panel relative flex h-[340px] w-full items-center justify-center overflow-hidden rounded-2xl border border-white/[0.08] bg-[#11161D]/70 sm:h-[420px]"
-            >
-              <canvas
-                ref={canvasRef}
-                className="h-full w-full"
-                aria-label="Interactive 3D geometric system visual"
-              />
+            <div className="glass-panel relative flex h-[340px] w-full items-center justify-center overflow-hidden rounded-2xl border border-white/[0.08] bg-[#11161D]/70 sm:h-[420px]">
+              <ThreeNetwork />
               <div className="pointer-events-none absolute inset-x-4 bottom-4 flex items-center justify-between rounded-xl border border-white/[0.06] bg-[#0D0F12]/80 px-3.5 py-2 font-mono text-[10px] uppercase tracking-widest text-[#929DAA] backdrop-blur-md">
-                <span>THOMU // SYSTEM CORE</span>
+                <span>THOMU // 3D NETWORK CORE</span>
                 <span className="text-[#14B8A6]">@{SITE_CONFIG.handle}</span>
               </div>
             </div>
