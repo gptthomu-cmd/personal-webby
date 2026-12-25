@@ -3,11 +3,11 @@ import { Venture } from "@/types/content";
 export const VENTURES: Venture[] = [
   {
     id: "nkt-group",
-    name: "Nedumpurath Group / NKT Group",
-    role: "Business Ecosystem & Strategic Modernization",
-    sector: "Multi-Venture Group",
+    name: "Nedumpurath Group / NKT Groups",
+    role: "Business Ecosystem & Strategic Modernization · Thodupuzha",
+    sector: "Multi-Venture Group · Thodupuzha, Kerala",
     summary:
-      "The overarching family and entrepreneurial business ecosystem uniting commercial, retail, and emerging infrastructure initiatives with a long-term view.",
+      "The overarching family and entrepreneurial business ecosystem based in Thodupuzha, Kerala, uniting commercial, retail, and emerging infrastructure initiatives with a long-term view.",
     focusAreas: [
       "Long-term asset stewardship",
       "Modernizing operational workflows",
