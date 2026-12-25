@@ -244,7 +244,10 @@ export const PROJECTS: Project[] = [
       "Future-ready API and AI assistant integration points",
     ],
     timeline: "Active Flagship Build",
-    links: [{ label: "About THOMU", url: "/about" }],
+    links: [
+      { label: "About THOMU", url: "/about" },
+      { label: "GitHub Repository", url: "https://github.com/gptthomu-cmd/personal-webby", external: true },
+    ],
     featured: true,
     accent: "cyan",
     visualPattern: "orbital",

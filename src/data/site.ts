@@ -79,9 +79,9 @@ export const SOCIAL_LINKS: SocialLink[] = [
   {
     id: "github",
     name: "GitHub",
-    handle: "Profile Configurable",
-    url: null,
-    configured: false,
+    handle: "@gptthomu-cmd",
+    url: "https://github.com/gptthomu-cmd",
+    configured: true,
     description: "Open-source experiments, automation tooling, and system prototypes.",
   },
   {

@@ -175,16 +175,29 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
 
           {project.links.length > 0 && (
             <div className="flex flex-wrap gap-3">
-              {project.links.map((link) => (
-                <Link
-                  key={link.url}
-                  href={link.url}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#00D9FF]/40 bg-[#00D9FF]/15 px-4 py-2 text-sm font-medium text-[#F5F7FA] transition hover:border-[#00D9FF]"
-                >
-                  {link.label}
-                  <ArrowUpRight className="h-4 w-4 text-[#00D9FF]" />
-                </Link>
-              ))}
+              {project.links.map((link) =>
+                link.external ? (
+                  <a
+                    key={link.url}
+                    href={link.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#00D9FF]/40 bg-[#00D9FF]/15 px-4 py-2 text-sm font-medium text-[#F5F7FA] transition hover:border-[#00D9FF]"
+                  >
+                    {link.label}
+                    <ArrowUpRight className="h-4 w-4 text-[#00D9FF]" />
+                  </a>
+                ) : (
+                  <Link
+                    key={link.url}
+                    href={link.url}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#00D9FF]/40 bg-[#00D9FF]/15 px-4 py-2 text-sm font-medium text-[#F5F7FA] transition hover:border-[#00D9FF]"
+                  >
+                    {link.label}
+                    <ArrowUpRight className="h-4 w-4 text-[#00D9FF]" />
+                  </Link>
+                )
+              )}
             </div>
           )}
         </div>

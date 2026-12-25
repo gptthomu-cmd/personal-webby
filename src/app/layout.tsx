@@ -104,6 +104,7 @@ export default function RootLayout({
         sameAs: [
           "https://www.instagram.com/george.s.thomas/",
           "https://www.linkedin.com/in/george-s-thomas-a64b91405/",
+          "https://github.com/gptthomu-cmd",
         ],
       },
       {
