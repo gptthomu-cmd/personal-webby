@@ -5,6 +5,8 @@ import { HeroSection } from "@/components/home/HeroSection";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Badge } from "@/components/ui/Badge";
 import { AbstractVisual } from "@/components/ui/AbstractVisual";
+import { SpotlightCard } from "@/components/motion/SpotlightCard";
+import { BorderTrail } from "@/components/motion/BorderTrail";
 import { SITE_CONFIG } from "@/data/site";
 import { PROJECTS } from "@/data/projects";
 import { WORLD_DOMAINS } from "@/data/world";
@@ -109,43 +111,44 @@ export default function HomePage() {
 
           <div className="mt-12 grid gap-6 md:grid-cols-2">
             {featuredProjects.map((project) => (
-              <Link
-                key={project.slug}
-                href={`/projects/${project.slug}`}
-                className="glass-panel glass-panel-hover group flex flex-col justify-between rounded-2xl p-6"
-              >
-                <div>
-                  <AbstractVisual
-                    pattern={project.visualPattern}
-                    accent={project.accent}
-                    label={project.category}
-                    className="h-44 w-full"
-                  />
-                  <div className="mt-5 flex items-center justify-between gap-3">
-                    <h3 className="text-xl font-semibold text-[#F5F7FA] transition group-hover:text-[#00D9FF]">
-                      {project.name}
-                    </h3>
-                    <Badge variant={project.accent}>{project.status}</Badge>
+              <SpotlightCard key={project.slug} accent={project.accent}>
+                <Link
+                  href={`/projects/${project.slug}`}
+                  className="group flex h-full flex-col justify-between p-6"
+                >
+                  <div>
+                    <AbstractVisual
+                      pattern={project.visualPattern}
+                      accent={project.accent}
+                      label={project.category}
+                      className="h-44 w-full"
+                    />
+                    <div className="mt-5 flex items-center justify-between gap-3">
+                      <h3 className="text-xl font-semibold text-[#F5F7FA] transition group-hover:text-[#00D9FF]">
+                        {project.name}
+                      </h3>
+                      <Badge variant={project.accent}>{project.status}</Badge>
+                    </div>
+                    <p className="mt-2.5 text-sm leading-relaxed text-[#929DAA]">
+                      {project.tagline}
+                    </p>
                   </div>
-                  <p className="mt-2.5 text-sm leading-relaxed text-[#929DAA]">
-                    {project.tagline}
-                  </p>
-                </div>
 
-                <div className="mt-6 flex items-center justify-between border-t border-white/[0.06] pt-4">
-                  <div className="flex flex-wrap gap-1.5">
-                    {project.technologies.slice(0, 3).map((tech) => (
-                      <span
-                        key={tech}
-                        className="rounded-md bg-white/[0.04] px-2 py-0.5 font-mono text-[11px] text-[#929DAA]"
-                      >
-                        {tech}
-                      </span>
-                    ))}
+                  <div className="mt-6 flex items-center justify-between border-t border-white/[0.06] pt-4">
+                    <div className="flex flex-wrap gap-1.5">
+                      {project.technologies.slice(0, 3).map((tech) => (
+                        <span
+                          key={tech}
+                          className="rounded-md bg-white/[0.04] px-2 py-0.5 font-mono text-[11px] text-[#929DAA]"
+                        >
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
+                    <ArrowUpRight className="h-4 w-4 text-[#929DAA] transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#00D9FF]" />
                   </div>
-                  <ArrowUpRight className="h-4 w-4 text-[#929DAA] transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#00D9FF]" />
-                </div>
-              </Link>
+                </Link>
+              </SpotlightCard>
             ))}
           </div>
         </div>
@@ -208,8 +211,9 @@ export default function HomePage() {
             {SITE_CONFIG.philosophySteps.map((item) => (
               <div
                 key={item.step}
-                className="glass-panel rounded-2xl p-6 transition hover:border-[#D6B46A]/35"
+                className="glass-panel relative rounded-2xl p-6 transition hover:border-[#D6B46A]/35"
               >
+                {item.step === "01" && <BorderTrail size={64} duration={8} />}
                 <span className="font-mono text-xs font-semibold tracking-widest text-[#D6B46A]">
                   {item.step}
                 </span>

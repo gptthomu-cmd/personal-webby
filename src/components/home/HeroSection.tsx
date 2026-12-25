@@ -2,8 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowDown, ArrowRight, Compass, Layers } from "lucide-react";
+import { ArrowDown, ArrowRight, Compass, Layers, Mail } from "lucide-react";
 import { SITE_CONFIG } from "@/data/site";
+import { BorderTrail } from "@/components/motion/BorderTrail";
+import { MagneticButton } from "@/components/motion/MagneticButton";
+import { TextScramble } from "@/components/motion/TextScramble";
 
 interface Particle {
   x: number;
@@ -200,7 +203,8 @@ export function HeroSection() {
       <div className="relative z-10 mx-auto w-full max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
         <div className="max-w-3xl space-y-8">
           {/* Identity Eyebrow */}
-          <div className="inline-flex items-center gap-3 rounded-full border border-white/10 bg-[#121820]/85 px-4 py-1.5 backdrop-blur-md">
+          <div className="relative inline-flex items-center gap-3 rounded-full border border-white/10 bg-[#121820]/85 px-4 py-1.5 backdrop-blur-md">
+            <BorderTrail size={48} duration={7} />
             <span className="h-2 w-2 rounded-full bg-[#00D9FF] shadow-[0_0_10px_#00D9FF]" />
             <span className="font-mono text-xs uppercase tracking-[0.25em] text-[#F5F7FA]">
               {SITE_CONFIG.brandName}
@@ -222,7 +226,7 @@ export function HeroSection() {
             </h1>
 
             <p className="font-mono text-sm tracking-wide text-[#00D9FF] sm:text-base">
-              {SITE_CONFIG.heroSubheadline}
+              <TextScramble text={SITE_CONFIG.heroSubheadline} />
             </p>
           </div>
 
@@ -237,21 +241,33 @@ export function HeroSection() {
 
           {/* CTAs */}
           <div className="flex flex-wrap items-center gap-4 pt-2">
-            <Link
-              href="/my-world"
-              className="group inline-flex items-center gap-2.5 rounded-xl border border-[#00D9FF]/50 bg-[#00D9FF]/15 px-6 py-3.5 text-sm font-medium text-[#F5F7FA] shadow-[0_0_25px_rgba(0,217,255,0.14)] transition hover:border-[#00D9FF] hover:bg-[#00D9FF]/25"
-            >
-              <Compass className="h-4 w-4 text-[#00D9FF]" />
-              Explore My World
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-            </Link>
+            <MagneticButton>
+              <Link
+                href="/my-world"
+                className="group inline-flex items-center gap-2.5 rounded-xl border border-[#00D9FF]/50 bg-[#00D9FF]/15 px-6 py-3.5 text-sm font-medium text-[#F5F7FA] shadow-[0_0_25px_rgba(0,217,255,0.14)] transition hover:border-[#00D9FF] hover:bg-[#00D9FF]/25"
+              >
+                <Compass className="h-4 w-4 text-[#00D9FF]" />
+                Explore My World
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+              </Link>
+            </MagneticButton>
+
+            <MagneticButton>
+              <Link
+                href="/projects"
+                className="inline-flex items-center gap-2.5 rounded-xl border border-white/12 bg-[#121820]/90 px-6 py-3.5 text-sm font-medium text-[#F5F7FA] transition hover:border-[#D6B46A]/50 hover:bg-[#171E26]"
+              >
+                <Layers className="h-4 w-4 text-[#D6B46A]" />
+                View My Projects
+              </Link>
+            </MagneticButton>
 
             <Link
-              href="/projects"
-              className="inline-flex items-center gap-2.5 rounded-xl border border-white/12 bg-[#121820]/90 px-6 py-3.5 text-sm font-medium text-[#F5F7FA] transition hover:border-[#D6B46A]/50 hover:bg-[#171E26]"
+              href="/contact"
+              className="inline-flex items-center gap-2 rounded-xl px-4 py-3.5 text-sm font-medium text-[#929DAA] transition hover:text-[#00BFA6]"
             >
-              <Layers className="h-4 w-4 text-[#D6B46A]" />
-              View My Projects
+              <Mail className="h-4 w-4" />
+              Get in Touch
             </Link>
           </div>
         </div>

@@ -81,30 +81,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Optional Supabase persistence (server-side only via service role key)
-    const supabaseUrl =
-      process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-
-    if (supabaseUrl && supabaseServiceKey) {
-      await fetch(`${supabaseUrl.replace(/\/$/, "")}/rest/v1/contact_enquiries`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          apikey: supabaseServiceKey,
-          Authorization: `Bearer ${supabaseServiceKey}`,
-          Prefer: "return=minimal",
-        },
-        body: JSON.stringify({
-          inquiry_type: inquiryType,
-          name,
-          email,
-          subject,
-          message,
-        }),
-      });
-    }
-
     // Optional private webhook forwarding (e.g., Discord/Slack/n8n/self-hosted endpoint)
     const webhookUrl = process.env.CONTACT_WEBHOOK_URL;
     if (webhookUrl) {

@@ -6,6 +6,7 @@ import { ArrowUpRight, Search, SlidersHorizontal } from "lucide-react";
 import { PROJECTS, PROJECT_CATEGORIES, PROJECT_STATUSES } from "@/data/projects";
 import { Badge } from "@/components/ui/Badge";
 import { AbstractVisual } from "@/components/ui/AbstractVisual";
+import { SpotlightCard } from "@/components/motion/SpotlightCard";
 import { cn } from "@/lib/utils";
 import { ProjectCategory, ProjectStatus } from "@/types/content";
 
@@ -126,51 +127,52 @@ export function ProjectsExplorer() {
       ) : (
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {filtered.map((project) => (
-            <Link
-              key={project.slug}
-              href={`/projects/${project.slug}`}
-              className="glass-panel glass-panel-hover group flex flex-col justify-between rounded-2xl p-5"
-            >
-              <div>
-                <AbstractVisual
-                  pattern={project.visualPattern}
-                  accent={project.accent}
-                  label={project.category}
-                  className="h-40 w-full"
-                />
+            <SpotlightCard key={project.slug} accent={project.accent}>
+              <Link
+                href={`/projects/${project.slug}`}
+                className="group flex h-full flex-col justify-between p-5"
+              >
+                <div>
+                  <AbstractVisual
+                    pattern={project.visualPattern}
+                    accent={project.accent}
+                    label={project.category}
+                    className="h-40 w-full"
+                  />
 
-                <div className="mt-5 flex items-start justify-between gap-3">
-                  <h2 className="text-lg font-semibold text-[#F5F7FA] transition group-hover:text-[#00D9FF]">
-                    {project.name}
-                  </h2>
-                  <Badge variant={project.accent}>{project.status}</Badge>
+                  <div className="mt-5 flex items-start justify-between gap-3">
+                    <h2 className="text-lg font-semibold text-[#F5F7FA] transition group-hover:text-[#00D9FF]">
+                      {project.name}
+                    </h2>
+                    <Badge variant={project.accent}>{project.status}</Badge>
+                  </div>
+
+                  <p className="mt-2 text-sm leading-relaxed text-[#929DAA]">
+                    {project.tagline}
+                  </p>
                 </div>
 
-                <p className="mt-2 text-sm leading-relaxed text-[#929DAA]">
-                  {project.tagline}
-                </p>
-              </div>
-
-              <div className="mt-5 space-y-3 border-t border-white/[0.06] pt-4">
-                <div className="flex flex-wrap gap-1.5">
-                  {project.technologies.slice(0, 3).map((tech) => (
-                    <span
-                      key={tech}
-                      className="rounded-md bg-white/[0.04] px-2 py-0.5 font-mono text-[11px] text-[#929DAA]"
-                    >
-                      {tech}
+                <div className="mt-5 space-y-3 border-t border-white/[0.06] pt-4">
+                  <div className="flex flex-wrap gap-1.5">
+                    {project.technologies.slice(0, 3).map((tech) => (
+                      <span
+                        key={tech}
+                        className="rounded-md bg-white/[0.04] px-2 py-0.5 font-mono text-[11px] text-[#929DAA]"
+                      >
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+                  <div className="flex items-center justify-between text-xs text-[#929DAA]">
+                    <span className="font-mono">{project.timeline}</span>
+                    <span className="inline-flex items-center gap-1 font-medium text-[#F5F7FA] group-hover:text-[#00D9FF]">
+                      Inspect
+                      <ArrowUpRight className="h-3.5 w-3.5" />
                     </span>
-                  ))}
+                  </div>
                 </div>
-                <div className="flex items-center justify-between text-xs text-[#929DAA]">
-                  <span className="font-mono">{project.timeline}</span>
-                  <span className="inline-flex items-center gap-1 font-medium text-[#F5F7FA] group-hover:text-[#00D9FF]">
-                    Inspect
-                    <ArrowUpRight className="h-3.5 w-3.5" />
-                  </span>
-                </div>
-              </div>
-            </Link>
+              </Link>
+            </SpotlightCard>
           ))}
         </div>
       )}
