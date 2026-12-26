@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { CheckCircle2, Loader2, Send } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -16,28 +17,41 @@ export function ContactForm() {
   const [inquiryType, setInquiryType] = useState<string>("Business Enquiry");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
+  const [consent, setConsent] = useState(false);
   const [website, setWebsite] = useState(""); // honeypot
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [feedback, setFeedback] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!consent) {
+      setStatus("error");
+      setFeedback("Please tick the consent box to submit your enquiry.");
+      return;
+    }
+
     setStatus("submitting");
     setFeedback("");
 
     try {
+      const formattedMessage = subject.trim()
+        ? `[${subject.trim()}] ${message.trim()}`
+        : message.trim();
+
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          inquiryType,
           name,
           email,
-          subject,
-          message,
-          website,
+          phone,
+          category: inquiryType,
+          message: formattedMessage,
+          consent: true,
+          honeypot: website,
         }),
       });
 
@@ -52,8 +66,10 @@ export function ContactForm() {
       setFeedback(data.message || "Message sent successfully.");
       setName("");
       setEmail("");
+      setPhone("");
       setSubject("");
       setMessage("");
+      setConsent(false);
     } catch {
       setStatus("error");
       setFeedback("Network error. Please try again.");
@@ -75,8 +91,8 @@ export function ContactForm() {
               className={cn(
                 "rounded-lg border px-3 py-1.5 text-xs font-medium transition",
                 inquiryType === type
-                  ? "border-[#00D9FF]/50 bg-[#00D9FF]/15 text-[#F5F7FA]"
-                  : "border-white/10 bg-[#0D0F12] text-[#929DAA] hover:text-[#F5F7FA]"
+                  ? "border-[#38BDF8]/50 bg-[#38BDF8]/15 text-[#F5F5F7]"
+                  : "border-white/10 bg-[#050507] text-[#8E8E93] hover:text-[#F5F5F7]"
               )}
             >
               {type}
@@ -101,7 +117,7 @@ export function ContactForm() {
 
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
-          <label htmlFor="name" className="block text-xs font-medium text-[#F5F7FA]">
+          <label htmlFor="name" className="block text-xs font-medium text-[#F5F5F7]">
             Name
           </label>
           <input
@@ -114,12 +130,12 @@ export function ContactForm() {
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Your name"
-            className="mt-2 w-full rounded-xl border border-white/10 bg-[#0D0F12] px-4 py-2.5 text-sm text-[#F5F7FA] placeholder-[#929DAA]/70 outline-none transition focus:border-[#00D9FF]/60"
+            className="mt-2 w-full rounded-xl border border-white/10 bg-[#050507] px-4 py-2.5 text-sm text-[#F5F5F7] placeholder-[#8E8E93]/70 outline-none transition focus:border-[#38BDF8]/60"
           />
         </div>
 
         <div>
-          <label htmlFor="email" className="block text-xs font-medium text-[#F5F7FA]">
+          <label htmlFor="email" className="block text-xs font-medium text-[#F5F5F7]">
             Email
           </label>
           <input
@@ -131,31 +147,47 @@ export function ContactForm() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@example.com"
-            className="mt-2 w-full rounded-xl border border-white/10 bg-[#0D0F12] px-4 py-2.5 text-sm text-[#F5F7FA] placeholder-[#929DAA]/70 outline-none transition focus:border-[#00D9FF]/60"
+            className="mt-2 w-full rounded-xl border border-white/10 bg-[#050507] px-4 py-2.5 text-sm text-[#F5F5F7] placeholder-[#8E8E93]/70 outline-none transition focus:border-[#38BDF8]/60"
+          />
+        </div>
+      </div>
+
+      <div className="grid gap-5 sm:grid-cols-2">
+        <div>
+          <label htmlFor="phone" className="block text-xs font-medium text-[#F5F5F7]">
+            Phone <span className="text-[#8E8E93]">(Optional)</span>
+          </label>
+          <input
+            id="phone"
+            name="phone"
+            type="tel"
+            maxLength={30}
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            placeholder="+91 ..."
+            className="mt-2 w-full rounded-xl border border-white/10 bg-[#050507] px-4 py-2.5 text-sm text-[#F5F5F7] placeholder-[#8E8E93]/70 outline-none transition focus:border-[#38BDF8]/60"
+          />
+        </div>
+
+        <div>
+          <label htmlFor="subject" className="block text-xs font-medium text-[#F5F5F7]">
+            Subject <span className="text-[#8E8E93]">(Optional)</span>
+          </label>
+          <input
+            id="subject"
+            name="subject"
+            type="text"
+            maxLength={160}
+            value={subject}
+            onChange={(e) => setSubject(e.target.value)}
+            placeholder="What would you like to discuss?"
+            className="mt-2 w-full rounded-xl border border-white/10 bg-[#050507] px-4 py-2.5 text-sm text-[#F5F5F7] placeholder-[#8E8E93]/70 outline-none transition focus:border-[#38BDF8]/60"
           />
         </div>
       </div>
 
       <div>
-        <label htmlFor="subject" className="block text-xs font-medium text-[#F5F7FA]">
-          Subject
-        </label>
-        <input
-          id="subject"
-          name="subject"
-          type="text"
-          required
-          minLength={3}
-          maxLength={160}
-          value={subject}
-          onChange={(e) => setSubject(e.target.value)}
-          placeholder="What would you like to discuss?"
-          className="mt-2 w-full rounded-xl border border-white/10 bg-[#0D0F12] px-4 py-2.5 text-sm text-[#F5F7FA] placeholder-[#929DAA]/70 outline-none transition focus:border-[#00D9FF]/60"
-        />
-      </div>
-
-      <div>
-        <label htmlFor="message" className="block text-xs font-medium text-[#F5F7FA]">
+        <label htmlFor="message" className="block text-xs font-medium text-[#F5F5F7]">
           Message
         </label>
         <textarea
@@ -168,9 +200,26 @@ export function ContactForm() {
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           placeholder="Share context about your enquiry, venture, or project..."
-          className="mt-2 w-full rounded-xl border border-white/10 bg-[#0D0F12] px-4 py-3 text-sm text-[#F5F7FA] placeholder-[#929DAA]/70 outline-none transition focus:border-[#00D9FF]/60"
+          className="mt-2 w-full rounded-xl border border-white/10 bg-[#050507] px-4 py-3 text-sm text-[#F5F5F7] placeholder-[#8E8E93]/70 outline-none transition focus:border-[#38BDF8]/60"
         />
       </div>
+
+      <label className="flex cursor-pointer items-start gap-3 text-xs leading-relaxed text-[#8E8E93]">
+        <input
+          type="checkbox"
+          checked={consent}
+          onChange={(e) => setConsent(e.target.checked)}
+          required
+          className="mt-0.5 h-4 w-4 rounded border-white/20 bg-[#050507] accent-[#38BDF8]"
+        />
+        <span>
+          I consent to my enquiry details being processed to respond to this message under the{" "}
+          <Link href="/privacy" className="text-[#38BDF8] underline underline-offset-2 hover:text-[#F5F5F7]">
+            Privacy Notice
+          </Link>
+          .
+        </span>
+      </label>
 
       {status === "error" && (
         <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-xs text-red-300">
@@ -179,7 +228,7 @@ export function ContactForm() {
       )}
 
       {status === "success" && (
-        <div className="flex items-center gap-2 rounded-xl border border-[#00BFA6]/35 bg-[#00BFA6]/10 px-4 py-3 text-xs text-[#00BFA6]">
+        <div className="flex items-center gap-2 rounded-xl border border-[#14B8A6]/35 bg-[#14B8A6]/10 px-4 py-3 text-xs text-[#14B8A6]">
           <CheckCircle2 className="h-4 w-4 shrink-0" />
           <span>{feedback}</span>
         </div>
@@ -188,16 +237,16 @@ export function ContactForm() {
       <button
         type="submit"
         disabled={status === "submitting"}
-        className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#00D9FF]/50 bg-[#00D9FF]/15 px-6 py-3 text-sm font-medium text-[#F5F7FA] transition hover:border-[#00D9FF] hover:bg-[#00D9FF]/25 disabled:opacity-60 sm:w-auto"
+        className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-[#38BDF8]/50 bg-[#38BDF8]/15 px-6 py-3 text-sm font-medium text-[#F5F5F7] transition hover:border-[#38BDF8] hover:bg-[#38BDF8]/25 disabled:opacity-60 sm:w-auto"
       >
         {status === "submitting" ? (
           <>
-            <Loader2 className="h-4 w-4 animate-spin text-[#00D9FF]" />
+            <Loader2 className="h-4 w-4 animate-spin text-[#38BDF8]" />
             Sending...
           </>
         ) : (
           <>
-            <Send className="h-4 w-4 text-[#00D9FF]" />
+            <Send className="h-4 w-4 text-[#38BDF8]" />
             Send Message
           </>
         )}

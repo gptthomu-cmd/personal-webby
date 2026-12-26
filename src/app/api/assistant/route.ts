@@ -3,22 +3,7 @@ import { SITE_CONFIG, SOCIAL_LINKS } from "@/data/site";
 import { PROJECTS } from "@/data/projects";
 import { VENTURES } from "@/data/ventures";
 import { NOW_DATA } from "@/data/now";
-
-const WINDOW_MS = 5 * 60 * 1000;
-const MAX_REQ = 10;
-const ipHits = new Map<string, number[]>();
-
-function isRateLimited(ip: string): boolean {
-  const now = Date.now();
-  const hits = (ipHits.get(ip) || []).filter((t) => now - t < WINDOW_MS);
-  if (hits.length >= MAX_REQ) {
-    ipHits.set(ip, hits);
-    return true;
-  }
-  hits.push(now);
-  ipHits.set(ip, hits);
-  return false;
-}
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 function buildPublicContext(): string {
   const projectList = PROJECTS.map(
@@ -72,9 +57,8 @@ function localFallbackAnswer(question: string): string {
 
 export async function POST(request: NextRequest) {
   try {
-    const ip =
-      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-    if (isRateLimited(ip)) {
+    const ip = getClientIp(request.headers);
+    if (checkRateLimit(`assistant:${ip}`, 10, 5 * 60 * 1000)) {
       return NextResponse.json(
         { error: "Rate limit reached. Please wait a few minutes." },
         { status: 429 }

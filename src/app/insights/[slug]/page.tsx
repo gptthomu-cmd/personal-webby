@@ -5,6 +5,7 @@ import { ArrowLeft } from "lucide-react";
 import { ARTICLES, getArticleBySlug } from "@/data/insights";
 import { SITE_CONFIG } from "@/data/site";
 import { Badge } from "@/components/ui/Badge";
+import { ShareButton } from "@/components/ui/ShareButton";
 
 interface ArticlePageProps {
   params: Promise<{ slug: string }>;
@@ -102,12 +103,15 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
           <p className="text-lg leading-relaxed text-[#929DAA]">
             {article.excerpt}
           </p>
-          <div className="flex flex-wrap gap-2">
-            {article.tags.map((tag) => (
-              <Badge key={tag} variant="neutral">
-                #{tag}
-              </Badge>
-            ))}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap gap-2">
+              {article.tags.map((tag) => (
+                <Badge key={tag} variant="neutral">
+                  #{tag}
+                </Badge>
+              ))}
+            </div>
+            <ShareButton title={article.title} />
           </div>
         </header>
 

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowUpRight, MapPin, MessageSquare } from "lucide-react";
+import { ArrowUpRight, Download, MapPin, MessageSquare } from "lucide-react";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ContactForm } from "@/components/contact/ContactForm";
 import { SITE_CONFIG, SOCIAL_LINKS } from "@/data/site";
@@ -40,6 +40,16 @@ export default function ContactPage() {
               <div className="mt-4 flex items-center gap-2 text-xs text-[#929DAA]">
                 <MapPin className="h-3.5 w-3.5 text-[#00BFA6]" />
                 <span>{SITE_CONFIG.location}</span>
+              </div>
+              <div className="mt-5">
+                <a
+                  href="/api/vcard"
+                  download="george-s-thomas-thomu.vcf"
+                  className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#38BDF8]/35 bg-[#38BDF8]/10 px-3.5 py-2 text-xs font-medium text-[#F5F5F7] transition hover:border-[#38BDF8]"
+                >
+                  <Download className="h-3.5 w-3.5 text-[#38BDF8]" />
+                  Save Contact (.vcf)
+                </a>
               </div>
             </div>
 

@@ -176,6 +176,14 @@ export function IdentityClient() {
               <Download className="h-3.5 w-3.5 text-[#38BDF8]" />
               Download Public Bio (.txt)
             </button>
+            <a
+              href="/api/vcard"
+              download="george-s-thomas-thomu.vcf"
+              className="inline-flex items-center gap-2 rounded-full border border-white/[0.12] bg-white/[0.04] px-4 py-2 text-xs font-medium text-[#F5F5F7] transition hover:border-[#38BDF8]/40"
+            >
+              <Download className="h-3.5 w-3.5 text-[#38BDF8]" />
+              Save Contact (.vcf)
+            </a>
             <Link
               href="/contact"
               className="inline-flex items-center gap-2 rounded-full border border-white/[0.12] bg-white/[0.04] px-4 py-2 text-xs font-medium text-[#F5F5F7] transition hover:border-white/25"

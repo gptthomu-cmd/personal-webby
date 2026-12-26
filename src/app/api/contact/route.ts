@@ -3,25 +3,7 @@ import { z } from "zod";
 import { Resend } from "resend";
 import nodemailer from "nodemailer";
 import { createClient } from "@supabase/supabase-js";
-
-// IP rate limiter: max 5 requests per 10 minutes per IP
-const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
-const RATE_LIMIT_MAX = 5;
-const ipRequests = new Map<string, number[]>();
-
-function isRateLimited(ip: string): boolean {
-  const now = Date.now();
-  const timestamps = (ipRequests.get(ip) || []).filter(
-    (ts) => now - ts < RATE_LIMIT_WINDOW_MS
-  );
-  if (timestamps.length >= RATE_LIMIT_MAX) {
-    ipRequests.set(ip, timestamps);
-    return true;
-  }
-  timestamps.push(now);
-  ipRequests.set(ip, timestamps);
-  return false;
-}
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 function escapeHtml(str: string): string {
   return str
@@ -46,11 +28,9 @@ const contactSchema = z.object({
 
 export async function POST(request: NextRequest) {
   try {
-    const ip =
-      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-      "unknown";
+    const ip = getClientIp(request.headers);
 
-    if (isRateLimited(ip)) {
+    if (checkRateLimit(`contact:${ip}`, 5, 10 * 60 * 1000)) {
       return NextResponse.json(
         { error: "Too many requests. Please wait a few minutes before trying again." },
         { status: 429 }
