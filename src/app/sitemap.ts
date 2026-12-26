@@ -10,6 +10,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes = [
     "",
     "/about",
+    "/identity",
+    "/legacy",
+    "/universe",
     "/my-world",
     "/projects",
     "/ventures",
@@ -22,6 +25,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/ideas",
     "/journal",
     "/insights",
+    "/media",
     "/journey",
     "/timeline",
     "/learning",

@@ -117,6 +117,38 @@ export default function LearningPage() {
               ))}
             </div>
           </div>
+
+          {/* 5-Stage Knowledge Loop */}
+          <div className="glass-panel rounded-2xl p-6 sm:p-8">
+            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#00D9FF]">
+              Knowledge Workflow · Second Brain Integration Ready
+            </p>
+            <h2 className="mt-2 text-xl font-semibold text-[#F5F7FA]">
+              Learn → Experiment → Build → Document → Publish
+            </h2>
+            <div className="mt-6 grid gap-4 sm:grid-cols-5">
+              {[
+                { step: "01", label: "Learn", detail: "Courses, docs & foundational theory" },
+                { step: "02", label: "Experiment", detail: "Hands-on sandboxes in THOMU LAB" },
+                { step: "03", label: "Build", detail: "Practical systems & real prototypes" },
+                { step: "04", label: "Document", detail: "Structured notes in Second Brain" },
+                { step: "05", label: "Publish", detail: "Share distilled insights publicly" },
+              ].map((stage) => (
+                <div
+                  key={stage.step}
+                  className="rounded-xl border border-white/[0.08] bg-[#0D0F12]/70 p-4"
+                >
+                  <span className="font-mono text-[10px] text-[#00D9FF]">
+                    {stage.step}
+                  </span>
+                  <p className="mt-1 text-sm font-semibold text-[#F5F7FA]">
+                    {stage.label}
+                  </p>
+                  <p className="mt-1 text-xs text-[#929DAA]">{stage.detail}</p>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
     </div>

@@ -91,8 +91,11 @@ export default function InvestingPage() {
                   Core Principles
                 </h3>
               </div>
-              <p className="mt-3 text-sm leading-relaxed text-[#929DAA]">
-                Wealth creation is a byproduct of patience, clarity, and avoiding unnecessary mistakes. My focus is on continuous financial education, understanding risk before upside, and building assets that compound steadily.
+              <p className="mt-3 text-sm font-medium text-[#F5F7FA]">
+                &ldquo;Build wealth through disciplined decisions, productive assets, controlled spending and long-term thinking.&rdquo;
+              </p>
+              <p className="mt-2 text-sm leading-relaxed text-[#929DAA]">
+                Wealth creation is a byproduct of patience, clarity, business and personal financial separation, and avoiding unnecessary mistakes. My focus is on continuous financial education, understanding risk before upside, and building assets that compound steadily.
               </p>
             </div>
 

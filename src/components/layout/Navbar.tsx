@@ -9,12 +9,16 @@ import { SearchModal } from "@/components/layout/SearchModal";
 import { cn } from "@/lib/utils";
 
 const EXPLORE_LINKS = [
+  { label: "THOMU UNIVERSE", href: "/universe", desc: "Interactive 3D ecosystem & relationships" },
   { label: "THOMU LAB", href: "/lab", desc: "Local AI, 3D printing & experiments" },
   { label: "AI Ecosystem", href: "/ai-ecosystem", desc: "THOMU AI Core & agent architecture" },
+  { label: "Digital Identity", href: "/identity", desc: "Verified profiles, brand & bio" },
+  { label: "Digital Legacy", href: "/legacy", desc: "Philosophy, 11 principles & asset map" },
   { label: "Technology & AI", href: "/technology", desc: "Tools, infrastructure & learning stack" },
   { label: "Creator Studio", href: "/creator", desc: "Video editing, design & storytelling" },
   { label: "Journal / Insights", href: "/journal", desc: "Notes, essays & system breakdowns" },
   { label: "Ideas Lab", href: "/ideas", desc: "Future concepts & prototypes" },
+  { label: "Media & Presence", href: "/media", desc: "Verified press & public appearances" },
   { label: "Now", href: "/now", desc: "What I am building right now" },
   { label: "Timeline", href: "/timeline", desc: "Journey, milestones & direction" },
   { label: "Gaming & Hardware", href: "/gaming", desc: "Platforms & setup interests" },

@@ -1,5 +1,7 @@
 export type AccentColor = "cyan" | "teal" | "gold";
 
+export type VisibilityLevel = "Public" | "Private" | "Internal" | "Draft" | "Archived";
+
 export interface SocialLink {
   id: string;
   name: string;

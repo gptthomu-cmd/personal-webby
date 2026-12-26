@@ -19,3 +19,8 @@ The THOMU ecosystem enforces strict separation between public and private layers
 - **THOMU Life OS / Second Brain**: Future read-only public status sync via signed webhook or static build-time snapshot.
 - **THOMU AI Core**: Public `/api/assistant` endpoint uses `GEMINI_API_KEY` grounded strictly in verified public files (`src/data/`). Never connects to private financial or personal databases.
 - **CMS / Admin**: `/admin` gated behind `ADMIN_PASSCODE` + HMAC `HttpOnly` cookie, ready for optional PostgreSQL persistence when dynamic editing is needed.
+
+## 4. Content Governance & Visibility Classification
+Every content model supports `VisibilityLevel = "Public" | "Private" | "Internal" | "Draft" | "Archived"` (defined in `src/types/content.ts`).
+- Only `Public` entries are rendered on public routes or indexed in `sitemap.xml` / `llms.txt`.
+- Personal family details, private NKT operational records, and private financial data are never published without explicit review.
