@@ -4,9 +4,29 @@ import { NextRequest, NextResponse } from "next/server";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 const COOKIE_NAME = "thomu_admin_session";
+const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
 
 function signToken(payload: string, secret: string): string {
   return crypto.createHmac("sha256", secret).update(payload).digest("hex");
+}
+
+function createSessionToken(secret: string): string {
+  const exp = (Date.now() + SESSION_TTL_MS).toString();
+  const sig = signToken(`thomu-admin-v2:${exp}`, secret);
+  return `${exp}.${sig}`;
+}
+
+function verifySessionToken(token: string, secret: string): boolean {
+  const parts = token.split(".");
+  if (parts.length !== 2) return false;
+  const [expStr, sig] = parts;
+  const exp = Number(expStr);
+  if (!Number.isFinite(exp) || Date.now() > exp) return false;
+  const expected = signToken(`thomu-admin-v2:${expStr}`, secret);
+  return (
+    sig.length === expected.length &&
+    crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected))
+  );
 }
 
 function getSecrets() {
@@ -27,10 +47,7 @@ export async function GET() {
     return NextResponse.json({ configured: true, authenticated: false });
   }
 
-  const expected = signToken("thomu-admin-v1", secret);
-  const valid =
-    token.length === expected.length &&
-    crypto.timingSafeEqual(Buffer.from(token), Buffer.from(expected));
+  const valid = verifySessionToken(token, secret);
 
   return NextResponse.json({ configured: true, authenticated: valid });
 }
@@ -64,7 +81,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Invalid credentials." }, { status: 401 });
     }
 
-    const token = signToken("thomu-admin-v1", secret);
+    const token = createSessionToken(secret);
     const res = NextResponse.json({ ok: true });
     res.cookies.set(COOKIE_NAME, token, {
       httpOnly: true,
