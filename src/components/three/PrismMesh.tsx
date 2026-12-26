@@ -47,32 +47,36 @@ export function PrismMesh({ wireframeOpacityRef, reducedMotion }: PrismMeshProps
   }, [geometry]);
 
   useFrame((_, delta) => {
+    const clampedDelta = Math.min(delta, 0.05);
+    const damp = 1 - Math.exp(-6 * clampedDelta);
     if (innerMatRef.current) {
       innerMatRef.current.opacity = THREE.MathUtils.lerp(
         innerMatRef.current.opacity,
         wireframeOpacityRef.current,
-        Math.min(1, delta * 4)
+        damp
       );
     }
     if (!reducedMotion && outerRef.current) {
-      outerRef.current.rotation.z += delta * 0.04;
+      outerRef.current.rotation.z += clampedDelta * 0.04;
     }
   });
 
   return (
     <group>
-      <mesh ref={outerRef} geometry={geometry} castShadow receiveShadow>
+      <mesh ref={outerRef} geometry={geometry}>
         <MeshTransmissionMaterial
           color="#0b0d12"
+          samples={4}
+          resolution={256}
           transmission={0.94}
           thickness={1.4}
           roughness={0.12}
           ior={1.5}
-          chromaticAberration={0.035}
-          anisotropy={0.25}
-          distortion={0.08}
+          chromaticAberration={0.03}
+          anisotropy={0.2}
+          distortion={0.06}
           distortionScale={0.2}
-          temporalDistortion={0.05}
+          temporalDistortion={0.04}
           attenuationColor="#38BDF8"
           attenuationDistance={2.8}
         />

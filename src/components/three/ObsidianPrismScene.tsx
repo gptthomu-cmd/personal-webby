@@ -23,12 +23,52 @@ const PARTICLE_POSITIONS = (() => {
   return arr;
 })();
 
+const CHAPTERS = [
+  { p: 0.0, x: 0.0, y: 0.0, z: 5.2, rotX: 0.28, wireOp: 0.14, particleOp: 0.04 },
+  { p: 0.18, x: 0.65, y: 0.08, z: 4.85, rotX: 0.36, wireOp: 0.15, particleOp: 0.05 },
+  { p: 0.38, x: 1.45, y: 0.14, z: 4.6, rotX: 0.5, wireOp: 0.22, particleOp: 0.06 },
+  { p: 0.58, x: -1.35, y: -0.08, z: 4.75, rotX: 0.85, wireOp: 0.52, particleOp: 0.08 },
+  { p: 0.75, x: 1.2, y: -0.16, z: 5.1, rotX: 0.52, wireOp: 0.22, particleOp: 0.1 },
+  { p: 0.88, x: 0.0, y: 0.22, z: 6.2, rotX: 0.22, wireOp: 0.16, particleOp: 0.18 },
+  { p: 1.0, x: 0.0, y: 0.55, z: 8.2, rotX: 0.15, wireOp: 0.08, particleOp: 0.36 },
+] as const;
+
+function sampleScrollTrack(p: number) {
+  const clamped = Math.min(1, Math.max(0, p));
+  for (let i = 0; i < CHAPTERS.length - 1; i++) {
+    const a = CHAPTERS[i];
+    const b = CHAPTERS[i + 1];
+    if (clamped <= b.p) {
+      const span = b.p - a.p || 1;
+      const t = THREE.MathUtils.smoothstep((clamped - a.p) / span, 0, 1);
+      return {
+        x: THREE.MathUtils.lerp(a.x, b.x, t),
+        y: THREE.MathUtils.lerp(a.y, b.y, t),
+        z: THREE.MathUtils.lerp(a.z, b.z, t),
+        rotX: THREE.MathUtils.lerp(a.rotX, b.rotX, t),
+        wireOp: THREE.MathUtils.lerp(a.wireOp, b.wireOp, t),
+        particleOp: THREE.MathUtils.lerp(a.particleOp, b.particleOp, t),
+      };
+    }
+  }
+  const last = CHAPTERS[CHAPTERS.length - 1];
+  return {
+    x: last.x,
+    y: last.y,
+    z: last.z,
+    rotX: last.rotX,
+    wireOp: last.wireOp,
+    particleOp: last.particleOp,
+  };
+}
+
 function ScrollRig({ reducedMotion }: { reducedMotion: boolean }) {
   const groupRef = useRef<THREE.Group>(null);
   const particlesRef = useRef<THREE.Points>(null);
   const particlesMatRef = useRef<THREE.PointsMaterial>(null);
   const scrollProgress = useRef(0);
   const pointer = useRef({ x: 0, y: 0 });
+  const smoothPointer = useRef({ x: 0, y: 0 });
   const wireframeOpacity = useRef(0.14);
 
   useEffect(() => {
@@ -53,87 +93,85 @@ function ScrollRig({ reducedMotion }: { reducedMotion: boolean }) {
   const particlePositions = PARTICLE_POSITIONS;
 
   useFrame((state, delta) => {
+    const clampedDelta = Math.min(delta, 0.05);
+    const damp = 1 - Math.exp(-5.5 * clampedDelta);
+    const pointerDamp = 1 - Math.exp(-7 * clampedDelta);
+
+    smoothPointer.current.x = THREE.MathUtils.lerp(
+      smoothPointer.current.x,
+      pointer.current.x,
+      pointerDamp
+    );
+    smoothPointer.current.y = THREE.MathUtils.lerp(
+      smoothPointer.current.y,
+      pointer.current.y,
+      pointerDamp
+    );
+
     const p = reducedMotion ? 0 : scrollProgress.current;
-    const dt = Math.min(1, delta * 3.2);
+    const pose = sampleScrollTrack(p);
+    const heroBlend = 1 - THREE.MathUtils.smoothstep(p, 0, 0.25);
 
-    // 6-Chapter Scroll Choreography
-    let targetX = 0;
-    let targetY = 0;
-    let targetZ = 5.4;
-    let rotX = 0.25;
-    let rotY = state.clock.elapsedTime * 0.12;
-    let wireOp = 0.14;
-    let particleOp = 0.04;
+    const targetX = pose.x + smoothPointer.current.x * 0.18 * heroBlend;
+    const targetY = pose.y - smoothPointer.current.y * 0.12 * heroBlend;
+    const targetZ = pose.z;
+    const rotX = pose.rotX + smoothPointer.current.y * 0.12 * heroBlend;
+    const rotY =
+      (reducedMotion ? 0.4 : state.clock.elapsedTime * 0.13) +
+      smoothPointer.current.x * 0.2 * heroBlend;
 
-    if (p < 0.18) {
-      // 1. Hero: centered, crisp silhouette + pointer parallax
-      targetX = pointer.current.x * 0.18;
-      targetY = -pointer.current.y * 0.12;
-      targetZ = 5.2;
-      rotX = 0.28 + pointer.current.y * 0.12;
-      rotY = (reducedMotion ? 0.4 : state.clock.elapsedTime * 0.14) + pointer.current.x * 0.2;
-    } else if (p < 0.38) {
-      // 2. Ventures: camera glides closer, prism shifts gently aside
-      targetX = 1.65;
-      targetY = 0.15;
-      targetZ = 4.55;
-      rotX = 0.45;
-      wireOp = 0.16;
-    } else if (p < 0.58) {
-      // 3. Systems: prism rotates to reveal internal architectural wireframe core
-      targetX = -1.5;
-      targetY = -0.1;
-      targetZ = 4.7;
-      rotX = 0.9;
-      wireOp = 0.52;
-    } else if (p < 0.75) {
-      // 4. Creative Lab, Now & Setup: calm side-profile orbit
-      targetX = 1.4;
-      targetY = -0.2;
-      targetZ = 5.0;
-      rotX = 0.55;
-      wireOp = 0.22;
-    } else if (p < 0.88) {
-      // 5. Timeline & Principles: wide minimalist framing
-      targetX = 0;
-      targetY = 0.25;
-      targetZ = 6.2;
-      rotX = 0.2;
-      wireOp = 0.18;
-    } else {
-      // 6. Contact & Footer: prism recedes into deep obsidian, micro-particles fade in
-      targetX = 0;
-      targetY = 0.6;
-      targetZ = 8.4;
-      rotX = 0.15;
-      wireOp = 0.08;
-      particleOp = 0.36;
-    }
+    wireframeOpacity.current = pose.wireOp;
 
-    wireframeOpacity.current = wireOp;
-
-    state.camera.position.x = THREE.MathUtils.lerp(state.camera.position.x, targetX * -0.35, dt);
-    state.camera.position.y = THREE.MathUtils.lerp(state.camera.position.y, targetY * -0.25, dt);
-    state.camera.position.z = THREE.MathUtils.lerp(state.camera.position.z, targetZ, dt);
+    state.camera.position.x = THREE.MathUtils.lerp(
+      state.camera.position.x,
+      targetX * -0.35,
+      damp
+    );
+    state.camera.position.y = THREE.MathUtils.lerp(
+      state.camera.position.y,
+      targetY * -0.25,
+      damp
+    );
+    state.camera.position.z = THREE.MathUtils.lerp(
+      state.camera.position.z,
+      targetZ,
+      damp
+    );
 
     if (groupRef.current) {
-      groupRef.current.position.x = THREE.MathUtils.lerp(groupRef.current.position.x, targetX, dt);
-      groupRef.current.position.y = THREE.MathUtils.lerp(groupRef.current.position.y, targetY, dt);
+      groupRef.current.position.x = THREE.MathUtils.lerp(
+        groupRef.current.position.x,
+        targetX,
+        damp
+      );
+      groupRef.current.position.y = THREE.MathUtils.lerp(
+        groupRef.current.position.y,
+        targetY,
+        damp
+      );
       if (!reducedMotion) {
-        groupRef.current.rotation.x = THREE.MathUtils.lerp(groupRef.current.rotation.x, rotX, dt);
-        groupRef.current.rotation.y = THREE.MathUtils.lerp(groupRef.current.rotation.y, rotY, dt);
+        groupRef.current.rotation.x = THREE.MathUtils.lerp(
+          groupRef.current.rotation.x,
+          rotX,
+          damp
+        );
+        groupRef.current.rotation.y = THREE.MathUtils.lerp(
+          groupRef.current.rotation.y,
+          rotY,
+          damp
+        );
       }
     }
 
     if (particlesMatRef.current) {
       particlesMatRef.current.opacity = THREE.MathUtils.lerp(
         particlesMatRef.current.opacity,
-        particleOp,
-        dt
+        pose.particleOp,
+        damp
       );
     }
     if (particlesRef.current && !reducedMotion) {
-      particlesRef.current.rotation.y += delta * 0.015;
+      particlesRef.current.rotation.y += clampedDelta * 0.015;
     }
   });
 
@@ -227,7 +265,7 @@ export default function ObsidianPrismScene() {
       <directionalLight position={[4, 6, 4]} intensity={0.9} color="#E2E8F0" />
       <directionalLight position={[-4, -2, 3]} intensity={0.85} color="#38BDF8" />
 
-      <Environment resolution={256}>
+      <Environment resolution={128}>
         <Lightformer
           form="rect"
           intensity={2.4}
