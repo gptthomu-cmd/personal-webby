@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import * as THREE from "three";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Html, Line, OrbitControls } from "@react-three/drei";
+import { Environment, Html, Lightformer, Line, OrbitControls } from "@react-three/drei";
 import { ArrowUpRight } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { EcosystemGraph } from "@/components/world/EcosystemGraph";
@@ -174,17 +174,19 @@ function UniverseScene({
 
       {UNIVERSE_NODES.map((node) => {
         const isSelected = selectedId === node.id;
-        const radius = node.id === "core" ? 0.34 : 0.2;
+        const radius = node.id === "core" ? 0.36 : 0.21;
         return (
           <group key={node.id} position={node.position}>
             <mesh onClick={() => onSelect(node.id)}>
-              <sphereGeometry args={[radius, 24, 24]} />
-              <meshStandardMaterial
+              <sphereGeometry args={[radius, 32, 32]} />
+              <meshPhysicalMaterial
                 color={node.color}
                 emissive={node.color}
-                emissiveIntensity={isSelected ? 0.7 : 0.25}
-                roughness={0.25}
-                metalness={0.4}
+                emissiveIntensity={isSelected ? 0.78 : 0.28}
+                roughness={0.14}
+                metalness={0.68}
+                clearcoat={0.9}
+                clearcoatRoughness={0.1}
               />
             </mesh>
             <Html distanceFactor={8} position={[0, radius + 0.22, 0]} center>
@@ -249,9 +251,18 @@ export function ThomuUniverse3D() {
         <div className="liquid-glass relative h-[440px] overflow-hidden rounded-2xl lg:col-span-8 sm:h-[520px]">
           <Canvas camera={{ position: [0, 0.8, 7.2], fov: 45 }} dpr={[1, 1.5]}>
             <color attach="background" args={["#050507"]} />
-            <ambientLight intensity={0.45} />
-            <pointLight position={[6, 6, 6]} intensity={1.1} color="#38BDF8" />
-            <pointLight position={[-6, -4, 4]} intensity={0.7} color="#D6B36A" />
+            <ambientLight intensity={0.35} />
+            <pointLight position={[6, 6, 6]} intensity={1.4} color="#38BDF8" />
+            <pointLight position={[-6, -4, 4]} intensity={0.9} color="#D6B36A" />
+            <Environment resolution={256} frames={1}>
+              <Lightformer
+                form="ring"
+                intensity={1.8}
+                color="#38BDF8"
+                scale={[6, 6, 1]}
+                position={[0, 4, -5]}
+              />
+            </Environment>
             <UniverseScene
               selectedId={selectedId}
               onSelect={setSelectedId}
