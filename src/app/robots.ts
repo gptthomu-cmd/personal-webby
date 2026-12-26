@@ -6,13 +6,15 @@ export default function robots(): MetadataRoute.Robots {
     process.env.NEXT_PUBLIC_SITE_URL || SITE_LINKS.canonicalDomain
   ).replace(/\/$/, "");
 
+  const disallow = ["/api/", "/admin/", "/search"];
+
   return {
     rules: [
-      {
-        userAgent: "*",
-        allow: "/",
-        disallow: ["/api/", "/admin/", "/search"],
-      },
+      { userAgent: "*", allow: "/", disallow },
+      { userAgent: "Googlebot", allow: "/", disallow },
+      { userAgent: "OAI-SearchBot", allow: "/", disallow },
+      { userAgent: "PerplexityBot", allow: "/", disallow },
+      { userAgent: "Claude-SearchBot", allow: "/", disallow },
     ],
     sitemap: `${baseUrl}/sitemap.xml`,
   };

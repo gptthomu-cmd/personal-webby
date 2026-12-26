@@ -80,7 +80,10 @@ export const metadata: Metadata = {
     },
   },
   verification: {
-    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
+    google:
+      process.env.NEXT_PUBLIC_GSC_VERIFICATION ||
+      process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ||
+      undefined,
   },
 };
 
@@ -90,6 +93,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   const cfBeaconToken = process.env.NEXT_PUBLIC_CF_BEACON_TOKEN;
+  const plausibleDomain = process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN;
+  const umamiWebsiteId = process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID;
+  const umamiSrc =
+    process.env.NEXT_PUBLIC_UMAMI_SRC || "https://cloud.umami.is/script.js";
   const isVercel = Boolean(process.env.VERCEL || process.env.NEXT_PUBLIC_VERCEL_ENV);
 
   return (
@@ -114,6 +121,22 @@ export default function RootLayout({
             defer
             src="https://static.cloudflareinsights.com/beacon.min.js"
             data-cf-beacon={JSON.stringify({ token: cfBeaconToken })}
+            strategy="afterInteractive"
+          />
+        )}
+        {plausibleDomain && (
+          <Script
+            defer
+            data-domain={plausibleDomain}
+            src="https://plausible.io/js/script.js"
+            strategy="afterInteractive"
+          />
+        )}
+        {umamiWebsiteId && (
+          <Script
+            defer
+            data-website-id={umamiWebsiteId}
+            src={umamiSrc}
             strategy="afterInteractive"
           />
         )}
