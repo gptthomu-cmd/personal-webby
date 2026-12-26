@@ -8,22 +8,14 @@ import { useLanguage } from "@/context/LanguageContext";
 import { cn } from "@/lib/utils";
 
 const EXPLORE_LINKS = [
-  { label: "THOMU UNIVERSE", href: "/universe", desc: "Interactive 3D ecosystem & relationships" },
-  { label: "THOMU LAB", href: "/lab", desc: "Local AI, 3D printing & experiments" },
-  { label: "AI Ecosystem", href: "/ai-ecosystem", desc: "THOMU AI Core & agent architecture" },
-  { label: "Digital Identity", href: "/identity", desc: "Verified profiles, brand & bio" },
-  { label: "Digital Legacy", href: "/legacy", desc: "Philosophy, 11 principles & asset map" },
-  { label: "Technology & AI", href: "/technology", desc: "Tools, infrastructure & learning stack" },
-  { label: "Creator Studio", href: "/creator", desc: "Video editing, design & storytelling" },
-  { label: "Journal / Insights", href: "/journal", desc: "Notes, essays & system breakdowns" },
-  { label: "Ideas Lab", href: "/ideas", desc: "Future concepts & prototypes" },
-  { label: "Media & Presence", href: "/media", desc: "Verified press & public appearances" },
-  { label: "Now", href: "/now", desc: "What I am building right now" },
-  { label: "Timeline", href: "/timeline", desc: "Journey, milestones & direction" },
-  { label: "Gaming & Hardware", href: "/gaming", desc: "Platforms & setup interests" },
-  { label: "Investing", href: "/investing", desc: "Financial literacy & markets" },
-  { label: "Learning", href: "/learning", desc: "Courses & development roadmap" },
-  { label: "Resources", href: "/resources", desc: "Curated public tools & docs" },
+  { label: "THOMU UNIVERSE", href: "/universe", desc: "Interactive 3D ecosystem" },
+  { label: "THOMU LAB", href: "/lab", desc: "Local AI, 3D printing & R&D" },
+  { label: "AI Ecosystem", href: "/ai-ecosystem", desc: "THOMU AI Core blueprint" },
+  { label: "Creator Studio", href: "/creator", desc: "Video, VFX & visual design" },
+  { label: "Journal", href: "/journal", desc: "Essays & system notes" },
+  { label: "Now", href: "/now", desc: "Current active focus" },
+  { label: "Digital Identity", href: "/identity", desc: "Verified profiles & bio" },
+  { label: "Digital Legacy", href: "/legacy", desc: "Philosophy & asset map" },
 ];
 
 export function Navbar() {
@@ -66,213 +58,211 @@ export function Navbar() {
   }, []);
 
   const primaryLinks = [
-    { label: "Home", href: "/" },
-    { label: "About", href: "/about" },
-    { label: "My World", href: "/my-world" },
-    { label: "Projects", href: "/projects" },
-    { label: "Ventures", href: "/ventures" },
+    { label: t.nav.links.home, href: "/" },
+    { label: t.nav.links.about, href: "/about" },
+    { label: t.nav.links.world, href: "/my-world" },
+    { label: t.nav.links.projects, href: "/projects" },
+    { label: t.nav.links.ventures, href: "/ventures" },
   ];
 
   const isExploreActive = EXPLORE_LINKS.some((l) => pathname.startsWith(l.href));
 
   return (
-    <>
-      <header className="sticky top-0 z-40 w-full border-b border-white/[0.06] bg-[#050507]/80 backdrop-blur-xl">
-        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6">
-          {/* Left: Geometric GT Monogram SVG + Brand */}
-          <Link
-            href="/"
-            className="flex items-center gap-2.5 text-sm font-medium tracking-[-0.02em] text-[#F5F5F7] transition hover:opacity-85"
+    <header className="sticky top-0 z-40 w-full border-b border-white/[0.06] bg-[#050507]/80 backdrop-blur-xl">
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
+        {/* Left: Geometric GT Monogram SVG + Brand */}
+        <Link
+          href="/"
+          className="flex items-center gap-2.5 text-sm font-medium tracking-[-0.02em] text-[#F5F5F7] transition hover:opacity-85"
+        >
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+            className="shrink-0"
           >
-            <svg
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              aria-hidden="true"
-              className="shrink-0"
+            <rect
+              x="1"
+              y="1"
+              width="22"
+              height="22"
+              rx="6"
+              fill="rgba(255,255,255,0.03)"
+              stroke="rgba(56,189,248,0.35)"
+            />
+            <path
+              d="M10.5 8.5H7.5V15.5H10.5V12.5H9M13 8.5H17M15 8.5V15.5"
+              stroke="#F5F5F7"
+              strokeWidth="1.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+          <span className="font-mono text-xs font-semibold tracking-[0.2em]">
+            THOMU
+          </span>
+        </Link>
+
+        {/* Center Links */}
+        <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary Navigation">
+          {primaryLinks.map((item) => {
+            const active =
+              item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  "relative rounded-lg px-3 py-1.5 text-xs font-medium transition",
+                  active ? "text-[#F5F5F7]" : "text-[#8E8E93] hover:text-[#F5F5F7]"
+                )}
+              >
+                {item.label}
+                {active && (
+                  <span className="absolute inset-x-3 -bottom-[1px] h-[2px] rounded-full bg-[#38BDF8]" />
+                )}
+              </Link>
+            );
+          })}
+
+          {/* Explore Dropdown */}
+          <div className="relative" ref={dropdownRef}>
+            <button
+              type="button"
+              onClick={() => setExploreOpen((p) => !p)}
+              aria-expanded={exploreOpen}
+              className={cn(
+                "flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-medium transition",
+                isExploreActive || exploreOpen
+                  ? "bg-white/[0.05] text-[#F5F5F7]"
+                  : "text-[#8E8E93] hover:text-[#F5F5F7]"
+              )}
             >
-              <rect
-                x="1"
-                y="1"
-                width="22"
-                height="22"
-                rx="6"
-                fill="rgba(255,255,255,0.03)"
-                stroke="rgba(56,189,248,0.35)"
+              {t.nav.links.explore}
+              <ChevronDown
+                className={cn(
+                  "h-3.5 w-3.5 transition-transform",
+                  exploreOpen && "rotate-180 text-[#38BDF8]"
+                )}
               />
-              <path
-                d="M10.5 8.5H7.5V15.5H10.5V12.5H9M13 8.5H17M15 8.5V15.5"
-                stroke="#F5F5F7"
-                strokeWidth="1.4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-            <span className="font-mono text-xs font-semibold tracking-[0.2em]">
-              THOMU
-            </span>
+            </button>
+
+            {exploreOpen && (
+              <div className="liquid-glass absolute left-1/2 mt-2 grid w-[440px] -translate-x-1/2 grid-cols-2 gap-1 rounded-2xl bg-[#050507]/95 p-2 shadow-2xl">
+                {EXPLORE_LINKS.map((item) => {
+                  const active = pathname.startsWith(item.href);
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setExploreOpen(false)}
+                      className={cn(
+                        "rounded-xl px-3 py-2 transition",
+                        active
+                          ? "bg-[#38BDF8]/12 text-[#38BDF8]"
+                          : "hover:bg-white/[0.05]"
+                      )}
+                    >
+                      <div className="text-xs font-medium text-[#F5F5F7]">
+                        {item.label}
+                      </div>
+                      <div className="truncate text-[11px] text-[#8E8E93]">
+                        {item.desc}
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          <Link
+            href="/contact"
+            className={cn(
+              "relative rounded-lg px-3 py-1.5 text-xs font-medium transition",
+              pathname === "/contact"
+                ? "text-[#F5F5F7]"
+                : "text-[#8E8E93] hover:text-[#F5F5F7]"
+            )}
+          >
+            {t.nav.links.contact}
+            {pathname === "/contact" && (
+              <span className="absolute inset-x-3 -bottom-[1px] h-[2px] rounded-full bg-[#38BDF8]" />
+            )}
+          </Link>
+        </nav>
+
+        {/* Right Controls */}
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={toggleLocale}
+            className="min-h-[38px] rounded-full border border-white/[0.1] bg-white/[0.03] px-3.5 py-1.5 font-mono text-[11px] text-[#F5F5F7] transition hover:border-white/[0.22]"
+            aria-label="Toggle language between English and Malayalam"
+          >
+            {t.nav.langToggle}
+          </button>
+
+          <Link
+            href="/contact"
+            className="hidden rounded-full border border-[#38BDF8]/40 bg-[#38BDF8]/10 px-3.5 py-1.5 text-xs font-medium text-[#F5F5F7] transition hover:border-[#38BDF8] sm:inline-flex"
+          >
+            {t.nav.cta}
           </Link>
 
-          {/* Center Links */}
-          <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary Navigation">
-            {primaryLinks.map((item) => {
+          <button
+            type="button"
+            onClick={() => setMobileOpen((p) => !p)}
+            aria-label={mobileOpen ? "Close menu" : "Open menu"}
+            aria-expanded={mobileOpen}
+            className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.03] text-[#F5F5F7] lg:hidden"
+          >
+            {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile Drawer */}
+      <div
+        className={cn(
+          "max-h-[75vh] overflow-y-auto border-t border-white/[0.06] bg-[#050507]/95 px-4 py-3 backdrop-blur-xl lg:hidden",
+          mobileOpen ? "block" : "hidden"
+        )}
+      >
+        <nav className="grid grid-cols-2 gap-1" aria-label="Mobile Navigation">
+          {[...primaryLinks, ...EXPLORE_LINKS, { label: t.nav.links.contact, href: "/contact" }].map(
+            (item) => {
               const active =
                 item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
               return (
                 <Link
                   key={item.href}
                   href={item.href}
+                  onClick={() => setMobileOpen(false)}
                   className={cn(
-                    "relative rounded-lg px-3 py-1.5 text-xs font-medium transition",
-                    active ? "text-[#F5F5F7]" : "text-[#8E8E93] hover:text-[#F5F5F7]"
+                    "flex min-h-[44px] items-center rounded-lg px-3 py-2 text-xs font-medium transition",
+                    active
+                      ? "bg-[#38BDF8]/12 text-[#38BDF8]"
+                      : "text-[#8E8E93] hover:bg-white/[0.04] hover:text-[#F5F5F7]"
                   )}
                 >
                   {item.label}
-                  {active && (
-                    <span className="absolute inset-x-3 -bottom-[1px] h-[2px] rounded-full bg-[#38BDF8]" />
-                  )}
                 </Link>
               );
-            })}
-
-            {/* Explore Dropdown */}
-            <div className="relative" ref={dropdownRef}>
-              <button
-                type="button"
-                onClick={() => setExploreOpen((p) => !p)}
-                aria-expanded={exploreOpen}
-                className={cn(
-                  "flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-medium transition",
-                  isExploreActive || exploreOpen
-                    ? "bg-white/[0.05] text-[#F5F5F7]"
-                    : "text-[#8E8E93] hover:text-[#F5F5F7]"
-                )}
-              >
-                Explore
-                <ChevronDown
-                  className={cn(
-                    "h-3.5 w-3.5 transition-transform",
-                    exploreOpen && "rotate-180 text-[#38BDF8]"
-                  )}
-                />
-              </button>
-
-              {exploreOpen && (
-                <div className="liquid-glass absolute left-1/2 mt-2 grid w-[520px] -translate-x-1/2 grid-cols-2 gap-1 rounded-2xl bg-[#0D0F12]/95 p-2.5 shadow-2xl">
-                  {EXPLORE_LINKS.map((item) => {
-                    const active = pathname.startsWith(item.href);
-                    return (
-                      <Link
-                        key={item.href}
-                        href={item.href}
-                        onClick={() => setExploreOpen(false)}
-                        className={cn(
-                          "rounded-xl px-3 py-2 transition",
-                          active
-                            ? "bg-[#38BDF8]/12 text-[#38BDF8]"
-                            : "hover:bg-white/[0.05]"
-                        )}
-                      >
-                        <div className="text-xs font-medium text-[#F5F5F7]">
-                          {item.label}
-                        </div>
-                        <div className="truncate text-[11px] text-[#8E8E93]">
-                          {item.desc}
-                        </div>
-                      </Link>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-
-            <Link
-              href="/contact"
-              className={cn(
-                "relative rounded-lg px-3 py-1.5 text-xs font-medium transition",
-                pathname === "/contact"
-                  ? "text-[#F5F5F7]"
-                  : "text-[#8E8E93] hover:text-[#F5F5F7]"
-              )}
-            >
-              Contact
-              {pathname === "/contact" && (
-                <span className="absolute inset-x-3 -bottom-[1px] h-[2px] rounded-full bg-[#38BDF8]" />
-              )}
-            </Link>
-          </nav>
-
-          {/* Right Controls */}
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={toggleLocale}
-              className="min-h-[38px] rounded-full border border-white/[0.1] bg-white/[0.03] px-3.5 py-1.5 font-mono text-[11px] text-[#F5F5F7] transition hover:border-white/[0.22]"
-              aria-label="Toggle language between English and Malayalam"
-            >
-              {t.nav.langToggle}
-            </button>
-
-            <Link
-              href="/contact"
-              className="hidden rounded-full border border-[#38BDF8]/40 bg-[#38BDF8]/10 px-3.5 py-1.5 text-xs font-medium text-[#F5F5F7] transition hover:border-[#38BDF8] sm:inline-flex"
-            >
-              {t.nav.cta}
-            </Link>
-
-            <button
-              type="button"
-              onClick={() => setMobileOpen((p) => !p)}
-              aria-label={mobileOpen ? "Close menu" : "Open menu"}
-              aria-expanded={mobileOpen}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.03] text-[#F5F5F7] lg:hidden"
-            >
-              {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-            </button>
-          </div>
-        </div>
-
-        {/* Mobile Drawer */}
-        <div
-          className={cn(
-            "max-h-[75vh] overflow-y-auto border-t border-white/[0.06] bg-[#050507]/95 px-4 py-3 backdrop-blur-xl lg:hidden",
-            mobileOpen ? "block" : "hidden"
+            }
           )}
-        >
-          <nav className="grid grid-cols-2 gap-1" aria-label="Mobile Navigation">
-            {[...primaryLinks, ...EXPLORE_LINKS, { label: "Contact", href: "/contact" }].map(
-              (item) => {
-                const active =
-                  item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setMobileOpen(false)}
-                    className={cn(
-                      "rounded-lg px-3 py-2 text-xs font-medium transition",
-                      active
-                        ? "bg-[#38BDF8]/12 text-[#38BDF8]"
-                        : "text-[#8E8E93] hover:bg-white/[0.04] hover:text-[#F5F5F7]"
-                    )}
-                  >
-                    {item.label}
-                  </Link>
-                );
-              }
-            )}
-          </nav>
-        </div>
+        </nav>
+      </div>
 
-        {/* Subtle scroll-progress hairline */}
-        <div className="h-px w-full bg-transparent" aria-hidden="true">
-          <div
-            className="h-full bg-gradient-to-r from-[#38BDF8]/70 to-[#E2E8F0]/60 transition-[width] duration-75"
-            style={{ width: `${scrollPct}%` }}
-          />
-        </div>
-      </header>
-    </>
+      {/* Subtle scroll-progress hairline */}
+      <div className="h-px w-full bg-transparent" aria-hidden="true">
+        <div
+          className="h-full bg-gradient-to-r from-[#38BDF8]/70 to-[#E2E8F0]/60 transition-[width] duration-75"
+          style={{ width: `${scrollPct}%` }}
+        />
+      </div>
+    </header>
   );
 }

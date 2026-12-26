@@ -51,7 +51,12 @@ export interface SiteDictionary {
   nav: {
     brand: string;
     links: {
+      home: string;
+      about: string;
+      world: string;
+      projects: string;
       ventures: string;
+      explore: string;
       systems: string;
       lab: string;
       now: string;
@@ -161,7 +166,12 @@ export const SITE_CONTENT: Record<Locale, SiteDictionary> = {
     nav: {
       brand: "George S. Thomas",
       links: {
+        home: "Home",
+        about: "About",
+        world: "My World",
+        projects: "Projects",
         ventures: "Ventures",
+        explore: "Explore",
         systems: "Systems",
         lab: "Lab",
         now: "Now",
@@ -508,7 +518,12 @@ export const SITE_CONTENT: Record<Locale, SiteDictionary> = {
     nav: {
       brand: "ജോർജ് എസ്. തോമസ്",
       links: {
+        home: "ഹോം",
+        about: "എന്നെക്കുറിച്ച്",
+        world: "എന്റെ ലോകം",
+        projects: "പ്രോജക്ടുകൾ",
         ventures: "സംരംഭങ്ങൾ",
+        explore: "കൂടുതൽ",
         systems: "സിസ്റ്റംസ്",
         lab: "ലാബ്",
         now: "ഇപ്പോൾ",

@@ -2,11 +2,13 @@
 
 :root {
   --bg-obsidian: #050507;
+  --bg-elevated: #0a0d12;
   --text-primary: #f5f5f7;
   --text-secondary: #8e8e93;
   --text-muted: #52525b;
   --accent-cyan: #38bdf8;
   --accent-silver: #e2e8f0;
+  --accent-gold: #d6b36a;
 }
 
 @theme inline {
@@ -16,6 +18,7 @@
   --color-subtle: var(--text-muted);
   --color-cyan-accent: var(--accent-cyan);
   --color-silver-accent: var(--accent-silver);
+  --color-gold-accent: var(--accent-gold);
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
   --font-malayalam: var(--font-noto-malayalam), var(--font-geist-sans), sans-serif;
@@ -47,16 +50,33 @@ html[lang="ml"] body {
   font-family: var(--font-malayalam);
 }
 
-/* Liquid Glass Surface */
-.liquid-glass {
-  background: rgba(255, 255, 255, 0.03);
+/* Unified Architectural Glass Surface */
+.liquid-glass,
+.glass-panel {
+  background: rgba(10, 13, 18, 0.72);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.1);
 }
 
-/* View Transitions for / <-> /privacy */
+.glass-panel-hover {
+  transition: border-color 0.22s ease, transform 0.22s ease;
+}
+
+.glass-panel-hover:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+/* Subtle architectural grid */
+.bg-grid-pattern {
+  background-size: 48px 48px;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+}
+
+/* View Transitions for route navigation */
 @view-transition {
   navigation: auto;
 }

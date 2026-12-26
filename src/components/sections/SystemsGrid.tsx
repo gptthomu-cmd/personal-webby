@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { ChapterHeader, FadeInSection } from "@/components/ui/MotionPrimitives";
@@ -9,14 +11,31 @@ export function SystemsGrid() {
   const { t } = useLanguage();
 
   return (
-    <section id="systems" className="relative py-20 sm:py-28">
+    <section id="systems" className="relative py-16 sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <FadeInSection>
-          <ChapterHeader
-            chapter={t.systems.chapter}
-            title={t.systems.title}
-            intro={t.systems.intro}
-          />
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <ChapterHeader
+              chapter={t.systems.chapter}
+              title={t.systems.title}
+              intro={t.systems.intro}
+            />
+            <div className="flex flex-wrap gap-2">
+              <Link
+                href="/projects"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-white/[0.12] bg-white/[0.04] px-4 py-2 font-mono text-xs text-[#F5F5F7] transition hover:border-[#38BDF8]/50"
+              >
+                All Projects
+                <ArrowRight className="h-3.5 w-3.5 text-[#38BDF8]" />
+              </Link>
+              <Link
+                href="/ai-ecosystem"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.02] px-4 py-2 font-mono text-xs text-[#8E8E93] transition hover:border-white/20 hover:text-[#F5F5F7]"
+              >
+                AI Core
+              </Link>
+            </div>
+          </div>
         </FadeInSection>
 
         <div className="mt-10 grid gap-4 md:grid-cols-2">
