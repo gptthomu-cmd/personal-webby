@@ -8,6 +8,7 @@ import { CreativeLab } from "@/components/sections/CreativeLab";
 import { NowAndSetup } from "@/components/sections/NowAndSetup";
 import { TimelineAndPrinciples } from "@/components/sections/TimelineAndPrinciples";
 import { ContactFooter } from "@/components/sections/ContactFooter";
+import { FeaturedProjectsSection, AiAndJournalSection } from "@/components/sections/HomeShowcase";
 import { GlassCard } from "@/components/ui/GlassCard";
 
 export const metadata: Metadata = {
@@ -28,9 +29,11 @@ export default function HomePage() {
     <>
       <Hero />
       <VenturesBento />
+      <FeaturedProjectsSection />
       <SystemsGrid />
       <CreativeLab />
       <NowAndSetup />
+      <AiAndJournalSection />
 
       {/* Digital Headquarters Directory */}
       <section className="relative py-16 sm:py-20">
