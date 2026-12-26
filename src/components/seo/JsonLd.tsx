@@ -42,12 +42,24 @@ export function JsonLd() {
         },
       },
       {
+        "@type": "WebSite",
+        "@id": `${SITE_LINKS.canonicalDomain}/#website`,
+        name: "George S. Thomas — THOMU",
+        url: SITE_LINKS.canonicalDomain,
+        inLanguage: ["en-IN", "ml-IN"],
+        publisher: {
+          "@id": `${SITE_LINKS.canonicalDomain}/#person`,
+        },
+      },
+      {
         "@type": ["LocalBusiness", "AutomotiveBusiness"],
         "@id": `${SITE_LINKS.canonicalDomain}/#nkt-charge-hub`,
         name: "NKT Charge Hub",
         description:
           "90 kW dual-gun CCS2 DC fast charging station and 3.3 kW 16A AC charging point at Nedumpurath Towers, operated with IonGrid Energy Solutions on OCPP 1.6J/2.0.1 standards.",
         url: SITE_LINKS.chargeHub.website,
+        hasMap: SITE_LINKS.chargeHub.googleMaps,
+        sameAs: [SITE_LINKS.chargeHub.plugShare, SITE_LINKS.chargeHub.website],
         parentOrganization: {
           "@id": `${SITE_LINKS.canonicalDomain}/#organization`,
         },

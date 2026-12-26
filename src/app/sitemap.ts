@@ -4,7 +4,9 @@ import { PROJECTS } from "@/data/projects";
 import { ARTICLES } from "@/data/insights";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = SITE_LINKS.canonicalDomain;
+  const baseUrl = (
+    process.env.NEXT_PUBLIC_SITE_URL || SITE_LINKS.canonicalDomain
+  ).replace(/\/$/, "");
   const lastModified = new Date("2026-12-26T00:00:00Z");
 
   const staticRoutes = [
@@ -33,26 +35,47 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/resources",
     "/contact",
     "/privacy",
-  ].map((route) => ({
-    url: `${baseUrl}${route}`,
-    lastModified,
-    changeFrequency: "weekly" as const,
-    priority: route === "" ? 1.0 : 0.8,
-  }));
+  ].map((route) => {
+    const url = `${baseUrl}${route}`;
+    return {
+      url,
+      lastModified,
+      changeFrequency: "weekly" as const,
+      priority: route === "" ? 1.0 : 0.8,
+      alternates: {
+        languages: {
+          en: url,
+          ml: url,
+        },
+      },
+    };
+  });
 
-  const projectRoutes = PROJECTS.map((project) => ({
-    url: `${baseUrl}/projects/${project.slug}`,
-    lastModified,
-    changeFrequency: "monthly" as const,
-    priority: 0.7,
-  }));
+  const projectRoutes = PROJECTS.map((project) => {
+    const url = `${baseUrl}/projects/${project.slug}`;
+    return {
+      url,
+      lastModified,
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+      alternates: {
+        languages: { en: url, ml: url },
+      },
+    };
+  });
 
-  const articleRoutes = ARTICLES.map((article) => ({
-    url: `${baseUrl}/insights/${article.slug}`,
-    lastModified,
-    changeFrequency: "monthly" as const,
-    priority: 0.7,
-  }));
+  const articleRoutes = ARTICLES.map((article) => {
+    const url = `${baseUrl}/insights/${article.slug}`;
+    return {
+      url,
+      lastModified,
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+      alternates: {
+        languages: { en: url, ml: url },
+      },
+    };
+  });
 
   return [...staticRoutes, ...projectRoutes, ...articleRoutes];
 }

@@ -28,32 +28,42 @@ const notoMalayalam = Noto_Sans_Malayalam({
 });
 
 export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
   themeColor: "#050507",
   colorScheme: "dark",
 };
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://georgesthomas.in";
+
 export const metadata: Metadata = {
-  metadataBase: new URL("https://georgesthomas.in"),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "George S. Thomas — Founder, Nedumpurath Group & Systems Builder",
+    default: "George S. Thomas — Nedumpurath Group & Systems Builder",
     template: "%s | George S. Thomas",
   },
   description:
     "Managing Director at Nedumpurath Group in Thodupuzha, Kerala. Building EV charging infrastructure, self-hosted AI systems, and digital craft.",
   alternates: {
     canonical: "/",
+    languages: {
+      "en-IN": "/",
+      "ml-IN": "/",
+    },
   },
   openGraph: {
     type: "website",
     locale: "en_IN",
-    url: "https://georgesthomas.in",
+    url: SITE_URL,
     siteName: "George S. Thomas",
-    title: "George S. Thomas — Founder, Nedumpurath Group & Systems Builder",
+    title: "George S. Thomas — Nedumpurath Group & Systems Builder",
     description:
       "Managing Director at Nedumpurath Group in Thodupuzha, Kerala. Building EV charging infrastructure, self-hosted AI systems, and digital craft.",
   },
   twitter: {
     card: "summary_large_image",
+    creator: "@thomudidnot",
     title: "George S. Thomas",
     description:
       "Managing Director at Nedumpurath Group. EV infrastructure, self-hosted AI systems, and digital craft.",
@@ -61,6 +71,13 @@ export const metadata: Metadata = {
   robots: {
     index: true,
     follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
   },
   verification: {
     google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,

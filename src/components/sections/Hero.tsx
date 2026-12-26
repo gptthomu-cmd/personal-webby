@@ -12,7 +12,7 @@ export function Hero() {
   return (
     <section
       id="hero"
-      className="relative flex min-h-[92vh] flex-col items-center justify-center px-4 py-20 text-center sm:px-6"
+      className="relative flex min-h-[92dvh] flex-col items-center justify-center px-4 py-20 text-center sm:px-6"
     >
       <motion.div
         initial={reduced ? false : { opacity: 0, y: 16 }}
@@ -21,13 +21,13 @@ export function Hero() {
         className="mx-auto max-w-3xl space-y-6"
       >
         {/* Eyebrow Pill */}
-        <div className="inline-flex items-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.03] px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.22em] text-[#8E8E93] backdrop-blur-xl sm:text-[11px]">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#38BDF8]" />
-          <span>{t.hero.eyebrow}</span>
+        <div className="inline-flex max-w-full flex-wrap items-center justify-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.03] px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#8E8E93] backdrop-blur-xl sm:text-[11px] sm:tracking-[0.22em]">
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#38BDF8]" />
+          <span className="break-words">{t.hero.eyebrow}</span>
         </div>
 
         {/* Main Headline */}
-        <h1 className="text-4xl font-semibold tracking-[-0.03em] text-[#F5F5F7] sm:text-6xl lg:text-[4.25rem] lg:leading-[1.05]">
+        <h1 className="text-[clamp(2.1rem,5.2vw,4.25rem)] font-semibold leading-[1.06] tracking-[-0.03em] text-[#F5F5F7]">
           {t.hero.headline}
         </h1>
 
@@ -41,18 +41,18 @@ export function Hero() {
           {t.hero.philosophy}
         </p>
 
-        {/* Two Glass Pill CTAs */}
+        {/* Two Glass Pill CTAs (48px+ touch target) */}
         <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
           <Link
             href="#ventures"
-            className="inline-flex items-center gap-2 rounded-full border border-white/[0.18] bg-white/[0.08] px-5 py-2.5 text-xs font-medium text-[#F5F5F7] backdrop-blur-xl transition hover:border-[#38BDF8]/60 hover:bg-white/[0.12] sm:text-sm"
+            className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-white/[0.18] bg-white/[0.08] px-6 py-3 text-sm font-medium text-[#F5F5F7] backdrop-blur-xl transition hover:border-[#38BDF8]/60 hover:bg-white/[0.12]"
           >
             {t.hero.primaryCta}
             <ArrowDownRight className="h-4 w-4 text-[#38BDF8]" />
           </Link>
           <Link
             href="#systems"
-            className="inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.03] px-5 py-2.5 text-xs font-medium text-[#8E8E93] backdrop-blur-xl transition hover:border-white/[0.2] hover:text-[#F5F5F7] sm:text-sm"
+            className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.03] px-6 py-3 text-sm font-medium text-[#8E8E93] backdrop-blur-xl transition hover:border-white/[0.2] hover:text-[#F5F5F7]"
           >
             {t.hero.secondaryCta}
           </Link>
