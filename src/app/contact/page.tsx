@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ArrowUpRight, MapPin, MessageSquare } from "lucide-react";
-import { SectionHeader } from "@/components/ui/SectionHeader";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { ContactForm } from "@/components/contact/ContactForm";
 import { SITE_CONFIG, SOCIAL_LINKS } from "@/data/site";
 
@@ -13,21 +13,15 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   return (
-    <div className="bg-[#0D0F12]">
-      <section className="relative overflow-hidden border-b border-white/[0.06] py-20 sm:py-24">
-        <div className="bg-grid-pattern pointer-events-none absolute inset-0 opacity-60" />
-        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <SectionHeader
-            eyebrow="Direct Channel"
-            title="Contact THOMU"
-            description="Open to business enquiries, strategic collaborations, AI system discussions, and creative projects."
-            accent="cyan"
-          />
-        </div>
-      </section>
+    <div className="min-h-screen">
+      <PageHeader
+        eyebrow="Direct Channel"
+        title="Contact THOMU"
+        description="Open to business enquiries, strategic collaborations, AI system discussions, and creative projects."
+      />
 
       <section className="py-16 sm:py-20">
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
+        <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-12">
           {/* Left Column: Info & Socials */}
           <div className="space-y-6 lg:col-span-5">
             <div className="glass-panel rounded-2xl p-6 sm:p-7">

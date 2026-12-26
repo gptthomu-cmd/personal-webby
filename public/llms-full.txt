@@ -1,0 +1,41 @@
+# George S. Thomas (THOMU) — Complete Public Knowledge Profile
+> Official Digital Headquarters: https://georgesthomas.in (also georgesthomas.com)
+
+## 1. Identity & Positioning
+- **Full Name:** George S. Thomas
+- **Brand / Online Handle:** THOMU / `@thomudidnot`
+- **Role:** Managing Director, Nedumpurath Group (NKT Group) · Entrepreneur · Technology Builder · AI Orchestrator · Digital Creator
+- **Base Location:** Thodupuzha, Kerala, India
+- **Philosophy:** "Dream in mind → Work in silence → Build with purpose → Leave a legacy."
+- **Family Roots:** Founded on the legacy of grandfather N.K. Thomas (Nedumpurath Group). Rooted in the Nedumpurath and Kuzhalnadan families of Kerala (nephew of Mathew Kuzhalnadan; independent in business, technology, and creative pursuits). In loving memory of parents Saji Thomas and Mini Abraham.
+
+## 2. Nedumpurath Group (NKT Group) — Ventures
+- **NKT Charge Hub (Live EV Infrastructure):** Public EV fast-charging station at Nedumpurath Towers, Thodupuzha City Centre (opposite Josco Jewellery), launched March 2026 in partnership with IonGrid Energy Solutions on OCPP 1.6J/2.0.1 standards. Equipped with a 90 kW dual-gun CCS2 DC fast charger and a 3.3 kW 16A AC charging point. Website: https://charge.nktgroup.in
+- **Nedumpurath Towers:** Prime commercial complex in Thodupuzha City Centre, opposite Josco Jewellery, housing retail storefronts and NKT Charge Hub. Website: https://nktgroup.in
+- **NKT Vessels House:** Legacy family retail enterprise serving Thodupuzha with decades of community trust.
+- **Thomonson Warehouse:** Commercial warehousing and logistics storage supporting regional operations.
+
+## 3. Systems, Homelab & Creative Lab
+- **THOMU Life OS & `nkt-fin-os`:** Self-hosted personal and business financial operating system merged with Second Brain (double-entry ledgers, Five Pockets cash-flow architecture, human-in-the-loop AI CFO analytics).
+- **My_AI_OS & THOMU AI Core:** Conceptual multi-agent AI orchestration layer connecting specialized agents with local Ollama inference and deterministic automation.
+- **24/7 Self-Hosted Homelab:** Ubuntu Server 24.04 LTS on Lenovo ThinkCentre M920q running Docker, Ollama, Open WebUI, n8n, Tailscale, and Cloudflare Tunnels.
+- **Apex Creator OS & Creative Lab:** Video editing, VFX/compositing (After Effects, Blender, DaVinci Resolve), and 3D printing prototypes.
+
+## 4. Official Public Profiles & Contact
+- **Email:** georgesthomasnedumpurath@gmail.com
+- **LinkedIn:** https://in.linkedin.com/in/george-s-thomas-a64b91405
+- **Instagram:** https://www.instagram.com/george.s.thomas/
+- **GitHub:** https://github.com/gptthomu-cmd
+- **X (Twitter):** https://x.com/thomudidnot
+- **YouTube:** https://www.youtube.com/@thomudidnot
+- **Facebook:** https://m.facebook.com/profile.php?id=100016635937972
+
+## 5. Key Public Routes
+- `/` — Flagship 3D & Bento Headquarters (EN / മലയാളം)
+- `/about` — Full Biography, Roots & Legacy, Public FAQ
+- `/universe` & `/my-world` — Interactive 3D & 2D Ecosystem Explorer
+- `/projects` — 10-Project Directory & Detail Pages
+- `/ventures` — Nedumpurath Group (NKT Groups, Thodupuzha)
+- `/lab` & `/ai-ecosystem` — THOMU LAB & THOMU AI Core Blueprint
+- `/journal` & `/now` — Writing, Notes & Current Focus
+- `/contact` & `/privacy` — DPDP-Compliant Contact & Privacy Notice

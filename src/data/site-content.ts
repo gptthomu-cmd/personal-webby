@@ -51,7 +51,12 @@ export interface SiteDictionary {
   nav: {
     brand: string;
     links: {
+      home: string;
+      about: string;
+      world: string;
+      projects: string;
       ventures: string;
+      explore: string;
       systems: string;
       lab: string;
       now: string;
@@ -90,6 +95,8 @@ export interface SiteDictionary {
     chapter: string;
     title: string;
     intro: string;
+    allProjectsCta: string;
+    aiCoreCta: string;
     items: SystemItem[];
   };
   lab: {
@@ -161,7 +168,12 @@ export const SITE_CONTENT: Record<Locale, SiteDictionary> = {
     nav: {
       brand: "George S. Thomas",
       links: {
+        home: "Home",
+        about: "About",
+        world: "My World",
+        projects: "Projects",
         ventures: "Ventures",
+        explore: "Explore",
         systems: "Systems",
         lab: "Lab",
         now: "Now",
@@ -285,6 +297,8 @@ export const SITE_CONTENT: Record<Locale, SiteDictionary> = {
       title: "Private Infrastructure & Software",
       intro:
         "Local-first operating systems, zero-trust encrypted self-hosting, and human-in-the-loop AI workflows.",
+      allProjectsCta: "All Projects",
+      aiCoreCta: "AI Core",
       items: [
         {
           id: "thomu-os",
@@ -508,7 +522,12 @@ export const SITE_CONTENT: Record<Locale, SiteDictionary> = {
     nav: {
       brand: "ജോർജ് എസ്. തോമസ്",
       links: {
+        home: "ഹോം",
+        about: "എന്നെക്കുറിച്ച്",
+        world: "എന്റെ ലോകം",
+        projects: "പ്രോജക്ടുകൾ",
         ventures: "സംരംഭങ്ങൾ",
+        explore: "കൂടുതൽ",
         systems: "സിസ്റ്റംസ്",
         lab: "ലാബ്",
         now: "ഇപ്പോൾ",
@@ -632,6 +651,8 @@ export const SITE_CONTENT: Record<Locale, SiteDictionary> = {
       title: "സ്വകാര്യ ഇൻഫ്രാസ്ട്രക്ചറും സോഫ്റ്റ്‌വെയറും",
       intro:
         "ലോക്കൽ-ഫസ്റ്റ് ഓപ്പറേറ്റിംഗ് സിസ്റ്റങ്ങൾ, സീറോ-ട്രസ്റ്റ് എൻക്രിപ്റ്റഡ് സെൽഫ്-ഹോസ്റ്റിംഗ്, ഹ്യൂമൻ-ഇൻ-ദ-ലൂപ്പ് എ.ഐ വർക്ക്ഫ്ലോകൾ.",
+      allProjectsCta: "എല്ലാ പ്രോജക്ടുകളും",
+      aiCoreCta: "എ.ഐ കോർ",
       items: [
         {
           id: "thomu-os",
