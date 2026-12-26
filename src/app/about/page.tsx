@@ -4,6 +4,7 @@ import { ArrowRight, MapPin } from "lucide-react";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Badge } from "@/components/ui/Badge";
 import { AbstractVisual } from "@/components/ui/AbstractVisual";
+import { OneThreadTimeline } from "@/components/ui/OneThreadTimeline";
 import { SITE_CONFIG } from "@/data/site";
 
 export const metadata: Metadata = {
@@ -163,40 +164,23 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* 7 Structured Biography Sections */}
+      {/* 7 Structured Biography Sections with One Thread Choreography */}
       <section className="py-20 sm:py-24">
-        <div className="mx-auto max-w-5xl space-y-8 px-4 sm:px-6 lg:px-8">
-          {BIO_SECTIONS.map((section) => (
-            <article
-              key={section.number}
-              className="glass-panel rounded-2xl p-6 sm:p-8"
-            >
-              <div className="flex flex-wrap items-center gap-3">
-                <Badge variant={section.accent}>{section.number}</Badge>
-                <h2 className="text-2xl font-semibold tracking-tight text-[#F5F7FA]">
-                  {section.title}
-                </h2>
-              </div>
-              <div className="mt-4 space-y-3 text-base leading-relaxed text-[#929DAA]">
-                {section.content.map((paragraph, idx) => (
-                  <p key={idx}>{paragraph}</p>
-                ))}
-              </div>
-            </article>
-          ))}
+        <div className="mx-auto max-w-5xl space-y-12 px-4 sm:px-6 lg:px-8">
+          <OneThreadTimeline sections={BIO_SECTIONS} />
 
           {/* Public FAQ for People & Search Engines */}
           <div className="space-y-4 pt-6">
-            <h2 className="text-2xl font-semibold tracking-tight text-[#F5F7FA]">
+            <h2 className="text-2xl font-semibold tracking-[-0.02em] text-[#F5F5F7]">
               Public Profile &amp; Frequently Asked Questions
             </h2>
             <div className="space-y-3">
               {PUBLIC_FAQS.map((faq) => (
-                <div key={faq.question} className="glass-panel rounded-2xl p-5 sm:p-6">
-                  <h3 className="text-base font-semibold text-[#F5F7FA]">
+                <div key={faq.question} className="liquid-glass rounded-2xl p-5 sm:p-6">
+                  <h3 className="text-base font-semibold text-[#F5F5F7]">
                     {faq.question}
                   </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[#929DAA]">
+                  <p className="mt-2 text-sm leading-relaxed text-[#8E8E93]">
                     {faq.answer}
                   </p>
                 </div>
@@ -205,26 +189,26 @@ export default function AboutPage() {
           </div>
 
           {/* Next Navigation */}
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/[0.08] bg-[#121820] p-6 sm:p-8">
+          <div className="liquid-glass flex flex-wrap items-center justify-between gap-4 rounded-2xl p-6 sm:p-8">
             <div>
-              <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#D6B46A]">
+              <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#D6B36A]">
                 Continue Exploring
               </p>
-              <h3 className="mt-1 text-xl font-semibold text-[#F5F7FA]">
+              <h3 className="mt-1 text-xl font-semibold text-[#F5F5F7]">
                 See the 12 domains &amp; active projects behind THOMU.
               </h3>
             </div>
             <div className="flex flex-wrap gap-3">
               <Link
                 href="/my-world"
-                className="inline-flex items-center gap-2 rounded-xl border border-[#00D9FF]/40 bg-[#00D9FF]/15 px-5 py-2.5 text-sm font-medium text-[#F5F7FA] transition hover:border-[#00D9FF]"
+                className="inline-flex items-center gap-2 rounded-xl border border-[#38BDF8]/40 bg-[#38BDF8]/12 px-5 py-2.5 text-sm font-medium text-[#F5F5F7] transition hover:border-[#38BDF8]"
               >
                 Explore My World
-                <ArrowRight className="h-4 w-4 text-[#00D9FF]" />
+                <ArrowRight className="h-4 w-4 text-[#38BDF8]" />
               </Link>
               <Link
                 href="/projects"
-                className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-[#171E26] px-5 py-2.5 text-sm font-medium text-[#929DAA] transition hover:text-[#F5F7FA]"
+                className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-5 py-2.5 text-sm font-medium text-[#8E8E93] transition hover:border-white/25 hover:text-[#F5F5F7]"
               >
                 View Projects
               </Link>
