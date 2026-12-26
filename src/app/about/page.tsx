@@ -124,13 +124,13 @@ export default function AboutPage() {
   };
 
   return (
-    <div className="bg-[#0D0F12]">
+    <div className="min-h-screen">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
       {/* Header */}
-      <section className="relative overflow-hidden border-b border-white/[0.06] py-20 sm:py-28">
+      <section className="relative overflow-hidden border-b border-white/[0.06] py-16 sm:py-24">
         <div className="bg-grid-pattern pointer-events-none absolute inset-0 opacity-60" />
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid items-center gap-12 lg:grid-cols-12">

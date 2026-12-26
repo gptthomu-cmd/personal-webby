@@ -4,6 +4,7 @@ import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowDownRight } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
+import { MagneticButton } from "@/components/motion/MagneticButton";
 
 export function Hero() {
   const { t } = useLanguage();
@@ -41,21 +42,25 @@ export function Hero() {
           {t.hero.philosophy}
         </p>
 
-        {/* Two Glass Pill CTAs (48px+ touch target) */}
+        {/* Two Glass Pill CTAs (48px+ touch target + magnetic spring) */}
         <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-          <Link
-            href="#ventures"
-            className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-white/[0.18] bg-white/[0.08] px-6 py-3 text-sm font-medium text-[#F5F5F7] backdrop-blur-xl transition hover:border-[#38BDF8]/60 hover:bg-white/[0.12]"
-          >
-            {t.hero.primaryCta}
-            <ArrowDownRight className="h-4 w-4 text-[#38BDF8]" />
-          </Link>
-          <Link
-            href="#systems"
-            className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.03] px-6 py-3 text-sm font-medium text-[#8E8E93] backdrop-blur-xl transition hover:border-white/[0.2] hover:text-[#F5F5F7]"
-          >
-            {t.hero.secondaryCta}
-          </Link>
+          <MagneticButton>
+            <Link
+              href="#ventures"
+              className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-white/[0.18] bg-white/[0.08] px-6 py-3 text-sm font-medium text-[#F5F5F7] backdrop-blur-xl transition hover:border-[#38BDF8]/60 hover:bg-white/[0.12]"
+            >
+              {t.hero.primaryCta}
+              <ArrowDownRight className="h-4 w-4 text-[#38BDF8]" />
+            </Link>
+          </MagneticButton>
+          <MagneticButton>
+            <Link
+              href="#systems"
+              className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.03] px-6 py-3 text-sm font-medium text-[#8E8E93] backdrop-blur-xl transition hover:border-white/[0.2] hover:text-[#F5F5F7]"
+            >
+              {t.hero.secondaryCta}
+            </Link>
+          </MagneticButton>
         </div>
       </motion.div>
 

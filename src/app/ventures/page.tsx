@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Building2, ShieldCheck, Zap } from "lucide-react";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Badge } from "@/components/ui/Badge";
 import { VENTURES, VENTURE_PRINCIPLES } from "@/data/ventures";
@@ -14,23 +15,16 @@ export const metadata: Metadata = {
 
 export default function VenturesPage() {
   return (
-    <div className="bg-[#0D0F12]">
-      {/* Header */}
-      <section className="relative overflow-hidden border-b border-white/[0.06] py-20 sm:py-24">
-        <div className="bg-grid-pattern pointer-events-none absolute inset-0 opacity-60" />
-        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <SectionHeader
-            eyebrow="Entrepreneurship & Assets · NKT Groups, Thodupuzha"
-            title="Business & Ventures"
-            description="Bridging grounded commercial operations and physical assets in Thodupuzha, Kerala with modern digital systems and future-ready infrastructure."
-            accent="gold"
-          />
-        </div>
-      </section>
+    <div className="min-h-screen">
+      <PageHeader
+        eyebrow="Entrepreneurship & Assets · NKT Groups, Thodupuzha"
+        title="Business & Ventures"
+        description="Bridging grounded commercial operations and physical assets in Thodupuzha, Kerala with modern digital systems and future-ready infrastructure."
+      />
 
       {/* Ventures Grid */}
       <section className="border-b border-white/[0.06] py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="grid gap-6 md:grid-cols-2">
             {VENTURES.map((venture) => (
               <article

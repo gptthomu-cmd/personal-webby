@@ -25,14 +25,14 @@ export function SystemsGrid() {
                 href="/projects"
                 className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-white/[0.12] bg-white/[0.04] px-4 py-2 font-mono text-xs text-[#F5F5F7] transition hover:border-[#38BDF8]/50"
               >
-                All Projects
+                {t.systems.allProjectsCta}
                 <ArrowRight className="h-3.5 w-3.5 text-[#38BDF8]" />
               </Link>
               <Link
                 href="/ai-ecosystem"
                 className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.02] px-4 py-2 font-mono text-xs text-[#8E8E93] transition hover:border-white/20 hover:text-[#F5F5F7]"
               >
-                AI Core
+                {t.systems.aiCoreCta}
               </Link>
             </div>
           </div>
