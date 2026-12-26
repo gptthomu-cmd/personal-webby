@@ -225,6 +225,31 @@ export const PROJECTS: Project[] = [
     visualPattern: "grid",
   },
   {
+    slug: "thomu-ai-workforce",
+    name: "THOMU AI Workforce",
+    tagline: "Specialized AI agent roles coordinated under THOMU AI Core.",
+    description:
+      "A modular multi-agent architecture dividing research, knowledge retrieval, creator prep, and operational workflows into specialized, human-supervised agents.",
+    category: "AI & Automation",
+    status: "Experimental",
+    technologies: ["AI Agents", "AI Orchestration", "Ollama", "n8n", "APIs"],
+    objectives: [
+      "Separate specialized reasoning roles instead of overloading a single prompt",
+      "Keep human-in-the-loop approval for all sensitive actions",
+      "Connect seamlessly with THOMU Second Brain and Life OS",
+    ],
+    features: [
+      "Role-based agent routing (Research, Knowledge, Creator, Automation)",
+      "Local-first model support for private data",
+      "Deterministic workflow guardrails",
+    ],
+    timeline: "Architecture & Prototyping",
+    links: [{ label: "AI Ecosystem", url: "/ai-ecosystem" }],
+    featured: false,
+    accent: "cyan",
+    visualPattern: "nodes",
+  },
+  {
     slug: "thomu-digital-ecosystem",
     name: "THOMU Digital Ecosystem",
     tagline: "The interconnected architecture uniting brand, systems, and future platforms.",

@@ -103,11 +103,13 @@ export const PRIMARY_NAV_ITEMS = [
 ];
 
 export const EXPLORE_NAV_ITEMS = [
+  { label: "THOMU LAB", href: "/lab", description: "Local AI, 3D printing & R&D studio" },
+  { label: "AI Ecosystem", href: "/ai-ecosystem", description: "THOMU AI Core & agent architecture" },
   { label: "Technology & AI", href: "/technology", description: "AI orchestration, local AI, and system stack" },
   { label: "Creator Portfolio", href: "/creator", description: "Video editing, visual storytelling, and design" },
-  { label: "Insights & Blog", href: "/insights", description: "Essays, notes, and system breakdowns" },
+  { label: "Journal / Insights", href: "/journal", description: "Essays, notes, and system breakdowns" },
   { label: "Ideas & Innovation", href: "/ideas", description: "Concept laboratory and future experiments" },
-  { label: "Journey & Milestones", href: "/journey", description: "Timeline of growth and long-term direction" },
+  { label: "Timeline", href: "/timeline", description: "Chronological journey and long-term direction" },
   { label: "Now", href: "/now", description: "What I am actively building and learning right now" },
   { label: "Gaming", href: "/gaming", description: "Gaming identity, hardware, and interactive worlds" },
   { label: "Investing", href: "/investing", description: "Financial literacy, markets, and long-term assets" },
