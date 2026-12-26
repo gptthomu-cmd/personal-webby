@@ -4,9 +4,12 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
   Activity,
+  Check,
   CheckCircle2,
   Compass,
+  Copy,
   Cpu,
+  Download,
   ExternalLink,
   FileText,
   Globe,
@@ -16,14 +19,17 @@ import {
   Lock,
   LogOut,
   Mail,
+  Radar,
   RefreshCw,
   Send,
   ShieldCheck,
+  Trash2,
 } from "lucide-react";
 import { PROJECTS } from "@/data/projects";
 import { ARTICLES } from "@/data/insights";
 import { IDEAS } from "@/data/ideas";
 import { VENTURES } from "@/data/ventures";
+import { SITE_LINKS } from "@/data/site-content";
 
 interface Capabilities {
   mailConfigured: boolean;
@@ -50,6 +56,15 @@ interface OverviewData {
   enquiriesError: string | null;
 }
 
+interface ProbeResult {
+  path: string;
+  status: number;
+  ok: boolean;
+  ms: number;
+}
+
+type RegistryTab = "projects" | "ventures" | "insights" | "ideas";
+
 export default function AdminPage() {
   const [loading, setLoading] = useState(true);
   const [configured, setConfigured] = useState(false);
@@ -64,6 +79,12 @@ export default function AdminPage() {
   const [indexNowBusy, setIndexNowBusy] = useState(false);
   const [customUrl, setCustomUrl] = useState("");
   const [enquiryFilter, setEnquiryFilter] = useState("");
+
+  const [probeBusy, setProbeBusy] = useState(false);
+  const [probeResults, setProbeResults] = useState<ProbeResult[]>([]);
+  const [probeTimestamp, setProbeTimestamp] = useState<string>("");
+  const [registryTab, setRegistryTab] = useState<RegistryTab>("projects");
+  const [copiedKey, setCopiedKey] = useState<string>("");
 
   const loadOverview = useCallback(async () => {
     setOverviewLoading(true);
@@ -122,6 +143,7 @@ export default function AdminPage() {
     await fetch("/api/admin/session", { method: "DELETE" });
     setAuthenticated(false);
     setOverview(null);
+    setProbeResults([]);
   };
 
   const handlePingIndexNow = async (urls?: string[]) => {
@@ -147,6 +169,73 @@ export default function AdminPage() {
     } finally {
       setIndexNowBusy(false);
     }
+  };
+
+  const handleRunProbe = async () => {
+    setProbeBusy(true);
+    try {
+      const res = await fetch("/api/admin/probe");
+      if (res.ok) {
+        const data = await res.json();
+        setProbeResults(data.results || []);
+        setProbeTimestamp(data.checkedAt || "");
+      }
+    } finally {
+      setProbeBusy(false);
+    }
+  };
+
+  const handleDeleteEnquiry = async (id: string) => {
+    const res = await fetch(
+      `/api/admin/enquiries?id=${encodeURIComponent(id)}`,
+      { method: "DELETE" }
+    );
+    if (res.ok) {
+      setOverview((prev) =>
+        prev
+          ? {
+              ...prev,
+              enquiries: prev.enquiries.filter((e) => e.id !== id),
+            }
+          : prev
+      );
+    }
+  };
+
+  const handleExportCsv = () => {
+    if (!overview?.enquiries.length) return;
+    const headers = ["id", "name", "email", "phone", "category", "message", "created_at"];
+    const escapeCsv = (val: string | null) =>
+      `"${String(val ?? "").replace(/"/g, '""')}"`;
+    const rows = [
+      headers.join(","),
+      ...overview.enquiries.map((e) =>
+        [
+          escapeCsv(e.id),
+          escapeCsv(e.name),
+          escapeCsv(e.email),
+          escapeCsv(e.phone),
+          escapeCsv(e.category),
+          escapeCsv(e.message),
+          escapeCsv(e.created_at),
+        ].join(",")
+      ),
+    ];
+    const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `thomu-enquiries-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleCopy = async (key: string, value: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopiedKey(key);
+      setTimeout(() => setCopiedKey(""), 1800);
+    } catch {}
   };
 
   if (loading) {
@@ -207,6 +296,8 @@ export default function AdminPage() {
   }
 
   const caps = overview?.capabilities;
+  const activeOrigin = overview?.siteUrl || SITE_LINKS.canonicalDomain;
+
   const filteredEnquiries = (overview?.enquiries || []).filter((item) => {
     const q = enquiryFilter.trim().toLowerCase();
     if (!q) return true;
@@ -243,14 +334,21 @@ export default function AdminPage() {
             <h1 className="mt-2 text-3xl font-semibold tracking-[-0.03em] text-[#F5F5F7]">
               THOMU Control Console
             </h1>
-            {overview?.siteUrl && (
-              <p className="mt-1 font-mono text-xs text-[#8E8E93]">
-                Active origin: {overview.siteUrl}
-              </p>
-            )}
+            <p className="mt-1 font-mono text-xs text-[#8E8E93]">
+              Active origin: {activeOrigin}
+            </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
+            <a
+              href="https://search.google.com/search-console"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2 text-xs font-medium text-[#F5F5F7] transition hover:border-[#38BDF8]/40"
+            >
+              Search Console
+              <ExternalLink className="h-3 w-3 text-[#38BDF8]" />
+            </a>
             <button
               type="button"
               onClick={loadOverview}
@@ -275,48 +373,59 @@ export default function AdminPage() {
           </div>
         </div>
 
-        {/* Content Inventory Metrics */}
+        {/* Content Inventory Metrics (Clickable to Switch Registry Tab) */}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Link
-            href="/projects"
-            className="liquid-glass rounded-2xl p-5 transition hover:border-white/25"
-          >
-            <Layers className="h-5 w-5 text-[#38BDF8]" />
-            <p className="mt-3 text-2xl font-semibold text-[#F5F5F7]">
-              {PROJECTS.length}
-            </p>
-            <p className="text-xs text-[#8E8E93]">Projects in Schema</p>
-          </Link>
-          <Link
-            href="/ventures"
-            className="liquid-glass rounded-2xl p-5 transition hover:border-white/25"
-          >
-            <Compass className="h-5 w-5 text-[#D6B36A]" />
-            <p className="mt-3 text-2xl font-semibold text-[#F5F5F7]">
-              {VENTURES.length}
-            </p>
-            <p className="text-xs text-[#8E8E93]">Ventures Configured</p>
-          </Link>
-          <Link
-            href="/insights"
-            className="liquid-glass rounded-2xl p-5 transition hover:border-white/25"
-          >
-            <FileText className="h-5 w-5 text-[#14B8A6]" />
-            <p className="mt-3 text-2xl font-semibold text-[#F5F5F7]">
-              {ARTICLES.length}
-            </p>
-            <p className="text-xs text-[#8E8E93]">Published Insights</p>
-          </Link>
-          <Link
-            href="/ideas"
-            className="liquid-glass rounded-2xl p-5 transition hover:border-white/25"
-          >
-            <Cpu className="h-5 w-5 text-[#38BDF8]" />
-            <p className="mt-3 text-2xl font-semibold text-[#F5F5F7]">
-              {IDEAS.length}
-            </p>
-            <p className="text-xs text-[#8E8E93]">Ideas in Lab</p>
-          </Link>
+          {[
+            {
+              key: "projects" as const,
+              icon: Layers,
+              color: "text-[#38BDF8]",
+              count: PROJECTS.length,
+              label: "Projects in Schema",
+            },
+            {
+              key: "ventures" as const,
+              icon: Compass,
+              color: "text-[#D6B36A]",
+              count: VENTURES.length,
+              label: "Ventures Configured",
+            },
+            {
+              key: "insights" as const,
+              icon: FileText,
+              color: "text-[#14B8A6]",
+              count: ARTICLES.length,
+              label: "Published Insights",
+            },
+            {
+              key: "ideas" as const,
+              icon: Cpu,
+              color: "text-[#38BDF8]",
+              count: IDEAS.length,
+              label: "Ideas in Lab",
+            },
+          ].map((card) => {
+            const Icon = card.icon;
+            const active = registryTab === card.key;
+            return (
+              <button
+                key={card.key}
+                type="button"
+                onClick={() => setRegistryTab(card.key)}
+                className={`liquid-glass rounded-2xl p-5 text-left transition ${
+                  active
+                    ? "border-[#38BDF8]/45 bg-[#38BDF8]/[0.06]"
+                    : "hover:border-white/25"
+                }`}
+              >
+                <Icon className={`h-5 w-5 ${card.color}`} />
+                <p className="mt-3 text-2xl font-semibold text-[#F5F5F7]">
+                  {card.count}
+                </p>
+                <p className="text-xs text-[#8E8E93]">{card.label}</p>
+              </button>
+            );
+          })}
         </div>
 
         {/* System Health + IndexNow Controls */}
@@ -379,6 +488,7 @@ export default function AdminPage() {
                   { label: "rss.xml", href: "/rss.xml" },
                   { label: "robots.txt", href: "/robots.txt" },
                   { label: "llms.txt", href: "/llms.txt" },
+                  { label: "vCard (.vcf)", href: "/api/vcard" },
                 ].map((link) => (
                   <a
                     key={link.href}
@@ -432,6 +542,214 @@ export default function AdminPage() {
           </div>
         </div>
 
+        {/* Live Endpoint & Feed Probe */}
+        <div className="liquid-glass rounded-2xl p-6">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <div className="flex items-center gap-2 text-[#38BDF8]">
+                <Radar className="h-4 w-4" />
+                <h2 className="text-base font-semibold text-[#F5F5F7]">
+                  Live Route &amp; Feed Probe
+                </h2>
+              </div>
+              <p className="mt-1 text-xs text-[#8E8E93]">
+                Test HTTP status and latency across core pages, sitemaps, feeds, and API endpoints.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleRunProbe}
+              disabled={probeBusy}
+              className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#38BDF8]/45 bg-[#38BDF8]/15 px-4 py-2 text-xs font-medium text-[#F5F5F7] transition hover:border-[#38BDF8] disabled:opacity-50"
+            >
+              {probeBusy ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#38BDF8]" />
+              ) : (
+                <Radar className="h-3.5 w-3.5 text-[#38BDF8]" />
+              )}
+              {probeBusy ? "Probing..." : "Run Full Probe"}
+            </button>
+          </div>
+
+          {probeResults.length > 0 && (
+            <div className="mt-5 space-y-3">
+              <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                {probeResults.map((item) => (
+                  <div
+                    key={item.path}
+                    className="flex items-center justify-between rounded-xl border border-white/[0.06] bg-[#050507]/70 px-3.5 py-2.5"
+                  >
+                    <span className="truncate font-mono text-xs text-[#F5F5F7]">
+                      {item.path}
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono text-[10px] text-[#8E8E93]">
+                        {item.ms}ms
+                      </span>
+                      <span
+                        className={`rounded-full px-2 py-0.5 font-mono text-[10px] ${
+                          item.ok
+                            ? "border border-[#14B8A6]/35 bg-[#14B8A6]/12 text-[#14B8A6]"
+                            : "border border-red-500/35 bg-red-500/12 text-red-400"
+                        }`}
+                      >
+                        {item.status || "ERR"}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              {probeTimestamp && (
+                <p className="font-mono text-[11px] text-[#8E8E93]">
+                  Last probed: {new Date(probeTimestamp).toLocaleString()}
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Content & Venture Registry Explorer */}
+        <div className="liquid-glass rounded-2xl p-6">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.06] pb-4">
+            <h2 className="text-base font-semibold text-[#F5F5F7]">
+              Content &amp; Venture Registry
+            </h2>
+            <div className="flex flex-wrap gap-2">
+              {(["projects", "ventures", "insights", "ideas"] as const).map(
+                (tab) => (
+                  <button
+                    key={tab}
+                    type="button"
+                    onClick={() => setRegistryTab(tab)}
+                    className={`rounded-lg px-3 py-1.5 font-mono text-[11px] uppercase transition ${
+                      registryTab === tab
+                        ? "border border-[#38BDF8]/40 bg-[#38BDF8]/15 text-[#F5F5F7]"
+                        : "border border-white/10 bg-white/[0.03] text-[#8E8E93] hover:text-[#F5F5F7]"
+                    }`}
+                  >
+                    {tab}
+                  </button>
+                )
+              )}
+            </div>
+          </div>
+
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            {registryTab === "projects" &&
+              PROJECTS.map((p) => (
+                <Link
+                  key={p.slug}
+                  href={`/projects/${p.slug}`}
+                  className="flex items-center justify-between rounded-xl border border-white/[0.06] bg-[#050507]/70 px-4 py-3 transition hover:border-[#38BDF8]/40"
+                >
+                  <div className="min-w-0 pr-3">
+                    <p className="truncate text-sm font-medium text-[#F5F5F7]">
+                      {p.name}
+                    </p>
+                    <p className="truncate text-xs text-[#8E8E93]">
+                      {p.category} · {p.status}
+                    </p>
+                  </div>
+                  <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[#8E8E93]" />
+                </Link>
+              ))}
+
+            {registryTab === "ventures" &&
+              VENTURES.map((v) => (
+                <Link
+                  key={v.id}
+                  href="/ventures"
+                  className="flex items-center justify-between rounded-xl border border-white/[0.06] bg-[#050507]/70 px-4 py-3 transition hover:border-[#38BDF8]/40"
+                >
+                  <div className="min-w-0 pr-3">
+                    <p className="truncate text-sm font-medium text-[#F5F5F7]">
+                      {v.name}
+                    </p>
+                    <p className="truncate text-xs text-[#8E8E93]">
+                      {v.sector} · {v.status}
+                    </p>
+                  </div>
+                  <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[#8E8E93]" />
+                </Link>
+              ))}
+
+            {registryTab === "insights" &&
+              ARTICLES.map((a) => (
+                <Link
+                  key={a.slug}
+                  href={`/insights/${a.slug}`}
+                  className="flex items-center justify-between rounded-xl border border-white/[0.06] bg-[#050507]/70 px-4 py-3 transition hover:border-[#38BDF8]/40"
+                >
+                  <div className="min-w-0 pr-3">
+                    <p className="truncate text-sm font-medium text-[#F5F5F7]">
+                      {a.title}
+                    </p>
+                    <p className="truncate text-xs text-[#8E8E93]">
+                      {a.category} · {a.publishedAt}
+                    </p>
+                  </div>
+                  <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[#8E8E93]" />
+                </Link>
+              ))}
+
+            {registryTab === "ideas" &&
+              IDEAS.map((idea) => (
+                <Link
+                  key={idea.id}
+                  href="/ideas"
+                  className="flex items-center justify-between rounded-xl border border-white/[0.06] bg-[#050507]/70 px-4 py-3 transition hover:border-[#38BDF8]/40"
+                >
+                  <div className="min-w-0 pr-3">
+                    <p className="truncate text-sm font-medium text-[#F5F5F7]">
+                      {idea.title}
+                    </p>
+                    <p className="truncate text-xs text-[#8E8E93]">
+                      {idea.category} · {idea.status}
+                    </p>
+                  </div>
+                  <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[#8E8E93]" />
+                </Link>
+              ))}
+          </div>
+        </div>
+
+        {/* Quick Copy Identity & Links Kit */}
+        <div className="liquid-glass rounded-2xl p-6">
+          <h2 className="text-base font-semibold text-[#F5F5F7]">
+            Quick Copy Identity &amp; Endpoints
+          </h2>
+          <div className="mt-4 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+            {[
+              { key: "email", label: "Official Email", value: SITE_LINKS.email },
+              { key: "origin", label: "Active Origin", value: activeOrigin },
+              { key: "vcard", label: "vCard URL", value: `${activeOrigin}/api/vcard` },
+              { key: "linkedin", label: "LinkedIn", value: SITE_LINKS.socials.linkedin },
+              { key: "github", label: "GitHub", value: "https://github.com/gptthomu-cmd" },
+              { key: "x", label: "X (Twitter)", value: "https://x.com/thomudidnot" },
+            ].map((item) => (
+              <button
+                key={item.key}
+                type="button"
+                onClick={() => handleCopy(item.key, item.value)}
+                className="flex items-center justify-between rounded-xl border border-white/[0.06] bg-[#050507]/70 px-3.5 py-2.5 text-left transition hover:border-[#38BDF8]/40"
+              >
+                <div className="min-w-0 pr-2">
+                  <p className="font-mono text-[10px] uppercase text-[#8E8E93]">
+                    {item.label}
+                  </p>
+                  <p className="truncate text-xs text-[#F5F5F7]">{item.value}</p>
+                </div>
+                {copiedKey === item.key ? (
+                  <Check className="h-3.5 w-3.5 shrink-0 text-[#14B8A6]" />
+                ) : (
+                  <Copy className="h-3.5 w-3.5 shrink-0 text-[#8E8E93]" />
+                )}
+              </button>
+            ))}
+          </div>
+        </div>
+
         {/* Contact Enquiries Inbox */}
         <div className="liquid-glass rounded-2xl p-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
@@ -442,15 +760,27 @@ export default function AdminPage() {
               </h2>
             </div>
 
-            {caps?.supabaseConfigured && (
-              <input
-                type="search"
-                value={enquiryFilter}
-                onChange={(e) => setEnquiryFilter(e.target.value)}
-                placeholder="Filter enquiries..."
-                className="w-full rounded-xl border border-white/10 bg-[#050507] px-3.5 py-1.5 text-xs text-[#F5F5F7] placeholder-[#8E8E93]/60 outline-none focus:border-[#38BDF8]/60 sm:w-64"
-              />
-            )}
+            <div className="flex flex-wrap items-center gap-2">
+              {caps?.supabaseConfigured && (
+                <input
+                  type="search"
+                  value={enquiryFilter}
+                  onChange={(e) => setEnquiryFilter(e.target.value)}
+                  placeholder="Filter enquiries..."
+                  className="w-full rounded-xl border border-white/10 bg-[#050507] px-3.5 py-1.5 text-xs text-[#F5F5F7] placeholder-[#8E8E93]/60 outline-none focus:border-[#38BDF8]/60 sm:w-56"
+                />
+              )}
+              {Boolean(overview?.enquiries.length) && (
+                <button
+                  type="button"
+                  onClick={handleExportCsv}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-[#F5F5F7] transition hover:border-[#38BDF8]/40"
+                >
+                  <Download className="h-3.5 w-3.5 text-[#38BDF8]" />
+                  Export CSV
+                </button>
+              )}
+            </div>
           </div>
 
           {!caps?.supabaseConfigured ? (
@@ -490,7 +820,7 @@ export default function AdminPage() {
                         </span>
                       )}
                     </div>
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2">
                       <span className="font-mono text-[11px] text-[#8E8E93]">
                         {new Date(item.created_at).toLocaleString()}
                       </span>
@@ -501,6 +831,14 @@ export default function AdminPage() {
                         <Mail className="h-3 w-3 text-[#38BDF8]" />
                         Reply
                       </a>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteEnquiry(item.id)}
+                        aria-label={`Delete enquiry from ${item.name}`}
+                        className="inline-flex items-center rounded-lg border border-white/10 bg-white/[0.04] p-1.5 text-[#8E8E93] transition hover:border-red-400/40 hover:text-red-400"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
                     </div>
                   </div>
                   <p className="mt-2 text-xs leading-relaxed text-[#8E8E93]">
