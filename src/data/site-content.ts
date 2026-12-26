@@ -238,14 +238,14 @@ export const SITE_CONTENT: Record<Locale, SiteDictionary> = {
           name: "Nedumpurath Towers",
           badge: "COMMERCIAL PROPERTY",
           description:
-            "Prime commercial complex in Thodupuzha City Centre, opposite Josco Jewellery — home to retail spaces and NKT Charge Hub.",
+            "Commercial complex along Idukki Road in Thodupuzha City Centre, opposite Josco Jewellery — housing commercial offices, retail spaces, and NKT Charge Hub.",
           details: {
             overview:
-              "Flagship commercial property asset in the heart of Thodupuzha, housing retail establishments and public EV fast-charging infrastructure.",
-            location: "Thodupuzha City Centre, opposite Josco Jewellery, Kerala",
+              "Flagship commercial property asset on Idukki Road in the heart of Thodupuzha, housing financial and institutional offices alongside public EV fast-charging infrastructure.",
+            location: "Idukki Road, Thodupuzha City Centre, opposite Josco Jewellery, Kerala",
             highlights: [
-              "Central city commercial accessibility",
-              "Hosts retail storefronts and NKT Charge Hub",
+              "Prime Idukki Road commercial accessibility",
+              "Hosts commercial offices, retail storefronts, and NKT Charge Hub",
               "Long-term infrastructure stewardship",
             ],
           },
@@ -259,14 +259,14 @@ export const SITE_CONTENT: Record<Locale, SiteDictionary> = {
           name: "NKT Vessels House",
           badge: "LEGACY RETAIL",
           description:
-            "Established family retail enterprise serving Thodupuzha with decades of community trust.",
+            "Long-standing retail establishment on Market Road, Thodupuzha — specializing in traditional and modern cookware, brass vessels, metalware, and home appliances.",
           details: {
             overview:
-              "The foundational retail business of Nedumpurath Group, serving households and commercial customers in Thodupuzha with enduring trust.",
-            location: "Thodupuzha, Kerala, India",
+              "The foundational retail business of Nedumpurath Group on Market Road, Thodupuzha, serving households and commercial customers with decades of community trust.",
+            location: "Market Road, Thodupuzha, Idukki District, Kerala, India",
             highlights: [
               "Decades of local retail presence and customer trust",
-              "Quality vessels and household essentials",
+              "Traditional & modern cookware, brass vessels, metalware, and home appliances",
               "Cornerstone of Nedumpurath Group",
             ],
           },
@@ -592,14 +592,14 @@ export const SITE_CONTENT: Record<Locale, SiteDictionary> = {
           name: "നെടുമ്പുറത്ത് ടവേഴ്സ്",
           badge: "വാണിജ്യ കെട്ടിടം",
           description:
-            "തൊടുപുഴ സിറ്റി സെന്ററിൽ ജോസ്കോ ജ്വല്ലറിക്ക് എതിർവശത്തുള്ള പ്രധാന വാണിജ്യ സമുച്ചയം — റീട്ടെയിൽ സ്ഥാപനങ്ങളുടെയും NKT ചാർജ് ഹബ്ബിന്റെയും കേന്ദ്രം.",
+            "തൊടുപുഴ സിറ്റി സെന്ററിൽ ഇടുക്കി റോഡിൽ ജോസ്കോ ജ്വല്ലറിക്ക് എതിർവശത്തുള്ള വാണിജ്യ സമുച്ചയം — ഓഫീസുകളുടെയും NKT ചാർജ് ഹബ്ബിന്റെയും കേന്ദ്രം.",
           details: {
             overview:
-              "തൊടുപുഴയുടെ ഹൃദയഭാഗത്തുള്ള പ്രധാന വാണിജ്യ സമുച്ചയം.",
-            location: "തൊടുപുഴ സിറ്റി സെന്റർ, ജോസ്കോ ജ്വല്ലറിക്ക് എതിർവശം",
+              "തൊടുപുഴ ഇടുക്കി റോഡിലുള്ള പ്രധാന വാണിജ്യ സമുച്ചയം.",
+            location: "ഇടുക്കി റോഡ്, തൊടുപുഴ സിറ്റി സെന്റർ, ജോസ്കോ ജ്വല്ലറിക്ക് എതിർവശം",
             highlights: [
-              "നഗരമധ്യത്തിലെ എളുപ്പത്തിലുള്ള എത്തിച്ചേരൽ",
-              "റീട്ടെയിൽ ഷോപ്പുകളും NKT ചാർജ് ഹബ്ബും",
+              "ഇടുക്കി റോഡിലെ എളുപ്പത്തിലുള്ള എത്തിച്ചേരൽ",
+              "വാണിജ്യ ഓഫീസുകളും NKT ചാർജ് ഹബ്ബും",
               "ദീർഘകാല ഇൻഫ്രാസ്ട്രക്ചർ പരിപാലനം",
             ],
           },
@@ -613,14 +613,14 @@ export const SITE_CONTENT: Record<Locale, SiteDictionary> = {
           name: "NKT വെസ്സൽസ് ഹൗസ്",
           badge: "പാരമ്പര്യ റീട്ടെയിൽ",
           description:
-            "തൊടുപുഴയിൽ പതിറ്റാണ്ടുകളുടെ വിശ്വാസ്യതയോടെ പ്രവർത്തിക്കുന്ന കുടുംബ റീട്ടെയിൽ സംരംഭം.",
+            "തൊടുപുഴ മാർക്കറ്റ് റോഡിൽ പതിറ്റാണ്ടുകളുടെ വിശ്വാസ്യതയോടെ പ്രവർത്തിക്കുന്ന പാത്രങ്ങളും ഗൃഹോപകരണങ്ങളും വിൽക്കുന്ന പ്രമുഖ റീട്ടെയിൽ സ്ഥാപനം.",
           details: {
             overview:
-              "നെടുമ്പുറത്ത് ഗ്രൂപ്പിന്റെ അടിസ്ഥാന റീട്ടെയിൽ ബിസിനസ്സ് സംരംഭം.",
-            location: "തൊടുപുഴ, കേരളം",
+              "തൊടുപുഴ മാർക്കറ്റ് റോഡിലെ നെടുമ്പുറത്ത് ഗ്രൂപ്പിന്റെ അടിസ്ഥാന റീട്ടെയിൽ ബിസിനസ്സ് സംരംഭം.",
+            location: "മാർക്കറ്റ് റോഡ്, തൊടുപുഴ, കേരളം",
             highlights: [
               "പതിറ്റാണ്ടുകളുടെ ഉപഭോക്തൃ വിശ്വാസം",
-              "ഗുണമേന്മയുള്ള പാത്രങ്ങളും വീട്ടുപകരണങ്ങളും",
+              "പരമ്പരാഗതവും ആധുനികവുമായ പാത്രങ്ങൾ, പിച്ചള ഉൽപ്പന്നങ്ങൾ, ഗൃഹോപകരണങ്ങൾ",
               "നെടുമ്പുറത്ത് ഗ്രൂപ്പിന്റെ അടിത്തറ",
             ],
           },

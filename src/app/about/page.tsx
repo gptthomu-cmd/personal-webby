@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, MapPin } from "lucide-react";
-import { SectionHeader } from "@/components/ui/SectionHeader";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { Badge } from "@/components/ui/Badge";
 import { AbstractVisual } from "@/components/ui/AbstractVisual";
 import { SITE_CONFIG } from "@/data/site";
@@ -129,45 +129,37 @@ export default function AboutPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
-      {/* Header */}
-      <section className="relative overflow-hidden border-b border-white/[0.06] py-16 sm:py-24">
-        <div className="bg-grid-pattern pointer-events-none absolute inset-0 opacity-60" />
-        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid items-center gap-12 lg:grid-cols-12">
-            <div className="space-y-6 lg:col-span-7">
-              <SectionHeader
-                eyebrow="Biography & Identity"
-                title="George S. Thomas — THOMU"
-                description="Entrepreneur, Technology Builder, AI Orchestrator, and Digital Creator based in Kerala, India."
-                accent="cyan"
-              />
-              <div className="flex flex-wrap items-center gap-3 text-xs text-[#929DAA]">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#121820] px-3 py-1">
-                  <MapPin className="h-3.5 w-3.5 text-[#00BFA6]" />
-                  {SITE_CONFIG.location}
-                </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#121820] px-3 py-1 font-mono">
-                  @{SITE_CONFIG.handle}
-                </span>
-              </div>
-              <div className="flex flex-wrap gap-2 pt-1">
-                {SITE_CONFIG.roles.map((role) => (
-                  <Badge key={role} variant="neutral">
-                    {role}
-                  </Badge>
-                ))}
-              </div>
-            </div>
+      <PageHeader
+        eyebrow="Biography & Identity"
+        title="George S. Thomas — THOMU"
+        description="Entrepreneur, Technology Builder, AI Orchestrator, and Digital Creator based in Thodupuzha, Kerala, India."
+      >
+        <div className="flex flex-wrap items-center gap-3 text-xs text-[#8E8E93]">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1">
+            <MapPin className="h-3.5 w-3.5 text-[#38BDF8]" />
+            {SITE_CONFIG.location}
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 font-mono">
+            @{SITE_CONFIG.handle}
+          </span>
+        </div>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {SITE_CONFIG.roles.map((role) => (
+            <Badge key={role} variant="neutral">
+              {role}
+            </Badge>
+          ))}
+        </div>
+      </PageHeader>
 
-            <div className="lg:col-span-5">
-              <AbstractVisual
-                pattern="orbital"
-                accent="cyan"
-                label="Identity Architecture // THOMU"
-                className="h-64 w-full sm:h-72"
-              />
-            </div>
-          </div>
+      <section className="border-b border-white/[0.06] py-12">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6">
+          <AbstractVisual
+            pattern="orbital"
+            accent="cyan"
+            label="Identity Architecture // THOMU"
+            className="h-56 w-full sm:h-64"
+          />
         </div>
       </section>
 

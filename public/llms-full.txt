@@ -11,8 +11,8 @@
 
 ## 2. Nedumpurath Group (NKT Group) — Ventures
 - **NKT Charge Hub (Live EV Infrastructure):** Public EV fast-charging station at Nedumpurath Towers, Thodupuzha City Centre (opposite Josco Jewellery), launched March 2026 in partnership with IonGrid Energy Solutions on OCPP 1.6J/2.0.1 standards. Equipped with a 90 kW dual-gun CCS2 DC fast charger and a 3.3 kW 16A AC charging point. Website: https://charge.nktgroup.in
-- **Nedumpurath Towers:** Prime commercial complex in Thodupuzha City Centre, opposite Josco Jewellery, housing retail storefronts and NKT Charge Hub. Website: https://nktgroup.in
-- **NKT Vessels House:** Legacy family retail enterprise serving Thodupuzha with decades of community trust.
+- **Nedumpurath Towers:** Commercial complex along Idukki Road in Thodupuzha City Centre, opposite Josco Jewellery, housing commercial offices, retail storefronts, and NKT Charge Hub. Website: https://nktgroup.in
+- **NKT Vessels House:** Long-standing retail establishment on Market Road, Thodupuzha, specializing in traditional and modern cookware, brass vessels, metalware, and home appliances.
 - **Thomonson Warehouse:** Commercial warehousing and logistics storage supporting regional operations.
 
 ## 3. Systems, Homelab & Creative Lab

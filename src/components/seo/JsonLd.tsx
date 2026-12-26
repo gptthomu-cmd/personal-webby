@@ -65,7 +65,44 @@ export function JsonLd() {
         },
         address: {
           "@type": "PostalAddress",
-          streetAddress: "Nedumpurath Towers, Thodupuzha City Centre, opposite Josco Jewellery",
+          streetAddress: "Nedumpurath Towers, Idukki Road, Thodupuzha City Centre, opposite Josco Jewellery",
+          addressLocality: "Thodupuzha",
+          addressRegion: "Kerala",
+          addressCountry: "IN",
+        },
+      },
+      {
+        "@type": "LocalBusiness",
+        "@id": `${SITE_LINKS.canonicalDomain}/#nedumpurath-towers`,
+        name: "Nedumpurath Towers",
+        description:
+          "Commercial property complex on Idukki Road in Thodupuzha City Centre, housing commercial offices, retail spaces, and NKT Charge Hub.",
+        url: SITE_LINKS.nktGroup.website,
+        hasMap: SITE_LINKS.nktGroup.googleMaps,
+        parentOrganization: {
+          "@id": `${SITE_LINKS.canonicalDomain}/#organization`,
+        },
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: "Idukki Road, Thodupuzha City Centre, opposite Josco Jewellery",
+          addressLocality: "Thodupuzha",
+          addressRegion: "Kerala",
+          addressCountry: "IN",
+        },
+      },
+      {
+        "@type": "Store",
+        "@id": `${SITE_LINKS.canonicalDomain}/#nkt-vessels-house`,
+        name: "NKT Vessels House",
+        description:
+          "Long-standing retail dealer on Market Road, Thodupuzha specializing in traditional and modern cookware, brass vessels, metalware, and home appliances.",
+        url: SITE_LINKS.nktGroup.website,
+        parentOrganization: {
+          "@id": `${SITE_LINKS.canonicalDomain}/#organization`,
+        },
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: "Market Road, Thodupuzha",
           addressLocality: "Thodupuzha",
           addressRegion: "Kerala",
           addressCountry: "IN",
