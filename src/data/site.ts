@@ -1,11 +1,12 @@
 import { SocialLink } from "@/types/content";
+import { getSiteUrl } from "@/lib/site-url";
 
 export const SITE_CONFIG = {
   brandName: "THOMU",
   handle: "thomudidnot",
   fullName: "George S. Thomas",
   location: "Kerala, India",
-  domain: process.env.NEXT_PUBLIC_SITE_URL || "https://thomu.in",
+  domain: getSiteUrl(),
   heroHeadline: "Building Ideas. Creating Systems. Shaping the Future.",
   heroSubheadline: "Entrepreneur. Technology Builder. AI Orchestrator. Creator.",
   heroDescription:
