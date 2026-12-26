@@ -1,10 +1,9 @@
 import type { MetadataRoute } from "next";
 import { SITE_LINKS } from "@/data/site-content";
+import { getSiteUrl } from "@/lib/site-url";
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = (
-    process.env.NEXT_PUBLIC_SITE_URL || SITE_LINKS.canonicalDomain
-  ).replace(/\/$/, "");
+  const baseUrl = getSiteUrl(SITE_LINKS.canonicalDomain);
 
   const disallow = ["/api/", "/admin/", "/search"];
 

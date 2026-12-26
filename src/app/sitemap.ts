@@ -2,11 +2,10 @@ import type { MetadataRoute } from "next";
 import { SITE_LINKS } from "@/data/site-content";
 import { PROJECTS } from "@/data/projects";
 import { ARTICLES } from "@/data/insights";
+import { getSiteUrl } from "@/lib/site-url";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = (
-    process.env.NEXT_PUBLIC_SITE_URL || SITE_LINKS.canonicalDomain
-  ).replace(/\/$/, "");
+  const baseUrl = getSiteUrl(SITE_LINKS.canonicalDomain);
   const lastModified = new Date("2026-12-26T00:00:00Z");
 
   const staticRoutes = [

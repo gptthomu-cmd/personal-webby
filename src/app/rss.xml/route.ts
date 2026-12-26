@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import { ARTICLES } from "@/data/insights";
 import { SITE_CONFIG } from "@/data/site";
+import { getSiteUrl } from "@/lib/site-url";
 
 export async function GET() {
-  const baseUrl = SITE_CONFIG.domain.replace(/\/$/, "");
+  const baseUrl = getSiteUrl(SITE_CONFIG.domain);
   const itemsXml = ARTICLES.map(
     (article) => `
     <item>
