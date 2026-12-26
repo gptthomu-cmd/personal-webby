@@ -122,6 +122,8 @@ export interface SiteDictionary {
       namePlaceholder: string;
       emailLabel: string;
       emailPlaceholder: string;
+      phoneLabel: string;
+      phonePlaceholder: string;
       categoryLabel: string;
       categories: string[];
       messageLabel: string;
@@ -437,12 +439,15 @@ export const SITE_CONTENT: Record<Locale, SiteDictionary> = {
         namePlaceholder: "Your full name",
         emailLabel: "Email",
         emailPlaceholder: "you@domain.com",
-        categoryLabel: "Category",
+        phoneLabel: "Phone (Optional)",
+        phonePlaceholder: "+91 ...",
+        categoryLabel: "Enquiry Type",
         categories: [
-          "EV / Business Partnership",
-          "Commercial Space",
-          "Tech / Systems",
           "General",
+          "NKT Charge Hub",
+          "Nedumpurath Towers",
+          "NKT Vessels House",
+          "Tech & Collaboration",
         ],
         messageLabel: "Message",
         messagePlaceholder: "Share brief context about your inquiry...",
@@ -781,12 +786,15 @@ export const SITE_CONTENT: Record<Locale, SiteDictionary> = {
         namePlaceholder: "നിങ്ങളുടെ മുഴുവൻ പേര്",
         emailLabel: "ഇമെയിൽ",
         emailPlaceholder: "you@domain.com",
+        phoneLabel: "ഫോൺ (നിർബന്ധമില്ല)",
+        phonePlaceholder: "+91 ...",
         categoryLabel: "വിഭാഗം",
         categories: [
-          "ഇ.വി / ബിസിനസ്സ് പങ്കാളിത്തം",
-          "വാണിജ്യ സ്ഥലം",
-          "ടെക് / സിസ്റ്റംസ്",
           "പൊതുവായ അന്വേഷണം",
+          "NKT ചാർജ് ഹബ്ബ്",
+          "നെടുമ്പുറത്ത് ടവേഴ്സ്",
+          "NKT വെസ്സൽസ് ഹൗസ്",
+          "ടെക് & സഹകരണം",
         ],
         messageLabel: "സന്ദേശം",
         messagePlaceholder: "നിങ്ങളുടെ അന്വേഷണത്തെക്കുറിച്ച് ചുരുക്കി എഴുതുക...",

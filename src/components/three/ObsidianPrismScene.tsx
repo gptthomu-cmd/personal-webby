@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Environment, Lightformer } from "@react-three/drei";
+import { Environment, Lightformer, PerformanceMonitor } from "@react-three/drei";
 import { PrismMesh } from "./PrismMesh";
 
 const PARTICLE_POSITIONS = (() => {
@@ -165,24 +165,63 @@ function ScrollRig({ reducedMotion }: { reducedMotion: boolean }) {
 
 export default function ObsidianPrismScene() {
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [dpr, setDpr] = useState<[number, number]>([1, 2]);
+  const [tabVisible, setTabVisible] = useState(true);
+  const [contextLost, setContextLost] = useState(false);
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     const t = setTimeout(() => setReducedMotion(mq.matches), 0);
     const onChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
     mq.addEventListener("change", onChange);
+
+    const onVisibility = () => {
+      setTabVisible(document.visibilityState === "visible");
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
     return () => {
       clearTimeout(t);
       mq.removeEventListener("change", onChange);
+      document.removeEventListener("visibilitychange", onVisibility);
     };
   }, []);
 
+  if (contextLost) {
+    return (
+      <div
+        className="h-full w-full"
+        style={{
+          background:
+            "radial-gradient(ellipse 65% 55% at 50% 42%, rgba(56, 189, 248, 0.08), rgba(5, 5, 7, 1) 72%)",
+        }}
+      />
+    );
+  }
+
   return (
     <Canvas
-      dpr={[1, 1.5]}
+      dpr={dpr}
+      frameloop={tabVisible && !reducedMotion ? "always" : "demand"}
       camera={{ position: [0, 0, 5.4], fov: 42 }}
-      gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+      gl={{
+        antialias: true,
+        alpha: true,
+        powerPreference: "high-performance",
+      }}
+      onCreated={({ gl }) => {
+        gl.outputColorSpace = THREE.SRGBColorSpace;
+        gl.toneMapping = THREE.ACESFilmicToneMapping;
+        gl.domElement.addEventListener("webglcontextlost", (e) => {
+          e.preventDefault();
+          setContextLost(true);
+        });
+      }}
     >
+      <PerformanceMonitor
+        onDecline={() => setDpr([1, 1.25])}
+        onIncline={() => setDpr([1, 2])}
+      />
       <color attach="background" args={["#050507"]} />
       <ambientLight intensity={0.25} />
       <directionalLight position={[4, 6, 4]} intensity={0.9} color="#E2E8F0" />

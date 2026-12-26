@@ -1,31 +1,63 @@
 "use client";
 
-import { useEffect } from "react";
-import Lenis from "lenis";
+import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
+import { ReactLenis, type LenisRef } from "lenis/react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-export function SmoothScroll() {
+gsap.registerPlugin(ScrollTrigger);
+
+export function SmoothScroll({ children }: { children?: React.ReactNode }) {
+  const lenisRef = useRef<LenisRef>(null);
+  const pathname = usePathname();
+  const [reducedMotion, setReducedMotion] = useState(false);
+
   useEffect(() => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) return;
-
-    const lenis = new Lenis({
-      duration: 1.05,
-      smoothWheel: true,
-      touchMultiplier: 1.4,
-    });
-
-    let rafId = 0;
-    const raf = (time: number) => {
-      lenis.raf(time);
-      rafId = requestAnimationFrame(raf);
-    };
-    rafId = requestAnimationFrame(raf);
-
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const t = setTimeout(() => setReducedMotion(mq.matches), 0);
+    const onChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
+    mq.addEventListener("change", onChange);
     return () => {
-      cancelAnimationFrame(rafId);
-      lenis.destroy();
+      clearTimeout(t);
+      mq.removeEventListener("change", onChange);
     };
   }, []);
 
-  return null;
+  useEffect(() => {
+    if (reducedMotion) return;
+
+    const update = (time: number) => {
+      lenisRef.current?.lenis?.raf(time * 1000);
+      ScrollTrigger.update();
+    };
+
+    gsap.ticker.add(update);
+    gsap.ticker.lagSmoothing(0);
+
+    return () => {
+      gsap.ticker.remove(update);
+    };
+  }, [reducedMotion]);
+
+  useEffect(() => {
+    const t = setTimeout(() => {
+      ScrollTrigger.refresh();
+    }, 80);
+    return () => clearTimeout(t);
+  }, [pathname]);
+
+  if (reducedMotion) {
+    return <>{children}</>;
+  }
+
+  return (
+    <ReactLenis
+      root
+      ref={lenisRef}
+      options={{ autoRaf: false, duration: 1.05, smoothWheel: true, touchMultiplier: 1.3 }}
+    >
+      {children}
+    </ReactLenis>
+  );
 }

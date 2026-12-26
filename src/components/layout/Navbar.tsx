@@ -3,9 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronDown, Menu, Search, X } from "lucide-react";
+import { ChevronDown, Menu, X } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
-import { SearchModal } from "@/components/layout/SearchModal";
 import { cn } from "@/lib/utils";
 
 const EXPLORE_LINKS = [
@@ -32,7 +31,6 @@ export function Navbar() {
   const { t, toggleLocale } = useLanguage();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [exploreOpen, setExploreOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
   const [scrollPct, setScrollPct] = useState(0);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -48,10 +46,6 @@ export function Navbar() {
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        setSearchOpen((p) => !p);
-      }
       if (e.key === "Escape") {
         setMobileOpen(false);
         setExploreOpen(false);
@@ -213,21 +207,8 @@ export function Navbar() {
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => setSearchOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.1] bg-white/[0.03] px-2.5 py-1 text-[11px] text-[#8E8E93] transition hover:border-[#38BDF8]/40 hover:text-[#F5F5F7]"
-              aria-label="Open global search"
-            >
-              <Search className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Search</span>
-              <kbd className="hidden rounded border border-white/10 px-1 font-mono text-[9px] xl:inline">
-                Ctrl K
-              </kbd>
-            </button>
-
-            <button
-              type="button"
               onClick={toggleLocale}
-              className="rounded-full border border-white/[0.1] bg-white/[0.03] px-3 py-1 font-mono text-[11px] text-[#F5F5F7] transition hover:border-white/[0.22]"
+              className="min-h-[38px] rounded-full border border-white/[0.1] bg-white/[0.03] px-3.5 py-1.5 font-mono text-[11px] text-[#F5F5F7] transition hover:border-white/[0.22]"
               aria-label="Toggle language between English and Malayalam"
             >
               {t.nav.langToggle}
@@ -235,7 +216,7 @@ export function Navbar() {
 
             <Link
               href="/contact"
-              className="hidden rounded-full border border-[#38BDF8]/40 bg-[#38BDF8]/10 px-3.5 py-1 text-xs font-medium text-[#F5F5F7] transition hover:border-[#38BDF8] sm:inline-flex"
+              className="hidden rounded-full border border-[#38BDF8]/40 bg-[#38BDF8]/10 px-3.5 py-1.5 text-xs font-medium text-[#F5F5F7] transition hover:border-[#38BDF8] sm:inline-flex"
             >
               {t.nav.cta}
             </Link>
@@ -245,7 +226,7 @@ export function Navbar() {
               onClick={() => setMobileOpen((p) => !p)}
               aria-label={mobileOpen ? "Close menu" : "Open menu"}
               aria-expanded={mobileOpen}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.03] text-[#F5F5F7] lg:hidden"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.03] text-[#F5F5F7] lg:hidden"
             >
               {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
@@ -292,8 +273,6 @@ export function Navbar() {
           />
         </div>
       </header>
-
-      <SearchModal open={searchOpen} onClose={() => setSearchOpen(false)} />
     </>
   );
 }

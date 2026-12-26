@@ -100,12 +100,13 @@ export default function RootLayout({
       <body className="min-h-full bg-[#050507] text-[#F5F5F7]">
         <JsonLd />
         <LanguageProvider>
-          <SmoothScroll />
-          <SceneWrapper />
-          <div className="relative z-10 flex min-h-screen flex-col">
-            <Navbar />
-            <main className="flex-1">{children}</main>
-          </div>
+          <SmoothScroll>
+            <SceneWrapper />
+            <div className="relative z-10 flex min-h-screen flex-col">
+              <Navbar />
+              <main className="flex-1">{children}</main>
+            </div>
+          </SmoothScroll>
         </LanguageProvider>
         {isVercel && <Analytics />}
         {cfBeaconToken && (

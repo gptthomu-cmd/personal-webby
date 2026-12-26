@@ -1,21 +1,21 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Check, Copy, Loader2, MapPin, Send } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { SITE_LINKS } from "@/data/site-content";
-import { submitContactInquiry } from "@/app/actions/contact";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { ChapterHeader, FadeInSection } from "@/components/ui/MotionPrimitives";
 
 export function ContactFooter() {
   const { t } = useLanguage();
   const [copied, setCopied] = useState(false);
-  const [isPending, startTransition] = useTransition();
+  const [isPending, setIsPending] = useState(false);
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [category, setCategory] = useState(t.contact.form.categories[0]);
   const [message, setMessage] = useState("");
   const [consent, setConsent] = useState(false);
@@ -32,7 +32,7 @@ export function ContactFooter() {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFeedback(null);
 
@@ -41,17 +41,24 @@ export function ContactFooter() {
       return;
     }
 
-    startTransition(async () => {
-      const res = await submitContactInquiry({
-        name,
-        email,
-        category,
-        message,
-        consent: true,
-        honeypot,
+    setIsPending(true);
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name,
+          email,
+          phone,
+          category,
+          message,
+          consent: true,
+          honeypot,
+        }),
       });
+      const res = await response.json();
 
-      if (!res.ok) {
+      if (!response.ok || !res.ok) {
         setFeedback({ type: "err", text: res.error || "Unable to send." });
         return;
       }
@@ -59,9 +66,14 @@ export function ContactFooter() {
       setFeedback({ type: "ok", text: t.contact.form.successMessage });
       setName("");
       setEmail("");
+      setPhone("");
       setMessage("");
       setConsent(false);
-    });
+    } catch {
+      setFeedback({ type: "err", text: "Network error. Please try again." });
+    } finally {
+      setIsPending(false);
+    }
   };
 
   const socials = [
@@ -199,25 +211,43 @@ export function ContactFooter() {
                   </div>
                 </div>
 
-                <div>
-                  <label
-                    htmlFor="gt-category"
-                    className="block font-mono text-[11px] uppercase tracking-wider text-[#8E8E93]"
-                  >
-                    {t.contact.form.categoryLabel}
-                  </label>
-                  <select
-                    id="gt-category"
-                    value={category}
-                    onChange={(e) => setCategory(e.target.value)}
-                    className="mt-1.5 w-full rounded-xl border border-white/[0.08] bg-[#050507]/90 px-3.5 py-2.5 text-sm text-[#F5F5F7] outline-none transition focus:border-[#38BDF8]/60"
-                  >
-                    {t.contact.form.categories.map((cat) => (
-                      <option key={cat} value={cat}>
-                        {cat}
-                      </option>
-                    ))}
-                  </select>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label
+                      htmlFor="gt-phone"
+                      className="block font-mono text-[11px] uppercase tracking-wider text-[#8E8E93]"
+                    >
+                      {t.contact.form.phoneLabel}
+                    </label>
+                    <input
+                      id="gt-phone"
+                      type="tel"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder={t.contact.form.phonePlaceholder}
+                      className="mt-1.5 min-h-[48px] w-full rounded-xl border border-white/[0.08] bg-[#050507]/70 px-3.5 py-2.5 text-base text-[#F5F5F7] placeholder-[#52525B] outline-none transition focus:border-[#38BDF8]/60 sm:text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="gt-category"
+                      className="block font-mono text-[11px] uppercase tracking-wider text-[#8E8E93]"
+                    >
+                      {t.contact.form.categoryLabel}
+                    </label>
+                    <select
+                      id="gt-category"
+                      value={category}
+                      onChange={(e) => setCategory(e.target.value)}
+                      className="mt-1.5 min-h-[48px] w-full rounded-xl border border-white/[0.08] bg-[#050507]/90 px-3.5 py-2.5 text-base text-[#F5F5F7] outline-none transition focus:border-[#38BDF8]/60 sm:text-sm"
+                    >
+                      {t.contact.form.categories.map((cat) => (
+                        <option key={cat} value={cat}>
+                          {cat}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                 </div>
 
                 <div>
@@ -273,7 +303,7 @@ export function ContactFooter() {
                 <button
                   type="submit"
                   disabled={isPending}
-                  className="inline-flex items-center gap-2 rounded-full border border-white/[0.16] bg-white/[0.07] px-5 py-2.5 text-xs font-medium text-[#F5F5F7] transition hover:border-[#38BDF8]/60 hover:bg-white/[0.12] disabled:opacity-50"
+                  className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-white/[0.16] bg-white/[0.07] px-6 py-3 text-sm font-medium text-[#F5F5F7] transition hover:border-[#38BDF8]/60 hover:bg-white/[0.12] disabled:opacity-50"
                 >
                   {isPending ? (
                     <>
