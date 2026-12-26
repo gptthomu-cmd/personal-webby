@@ -90,7 +90,7 @@ export function Navbar() {
               height="22"
               rx="6"
               fill="rgba(255,255,255,0.03)"
-              stroke="rgba(56,189,248,0.35)"
+              stroke="rgba(255,255,255,0.16)"
             />
             <path
               d="M10.5 8.5H7.5V15.5H10.5V12.5H9M13 8.5H17M15 8.5V15.5"
@@ -115,14 +115,13 @@ export function Navbar() {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "relative rounded-lg px-3 py-1.5 text-xs font-medium transition",
-                  active ? "text-[#F5F5F7]" : "text-[#8E8E93] hover:text-[#F5F5F7]"
+                  "rounded-lg px-3 py-1.5 text-xs font-medium transition",
+                  active
+                    ? "bg-white/[0.06] text-[#F5F5F7] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)]"
+                    : "text-[#8E8E93] hover:bg-white/[0.03] hover:text-[#F5F5F7]"
                 )}
               >
                 {item.label}
-                {active && (
-                  <span className="absolute inset-x-3 -bottom-[1px] h-[2px] rounded-full bg-[#38BDF8]" />
-                )}
               </Link>
             );
           })}
@@ -181,16 +180,13 @@ export function Navbar() {
           <Link
             href="/contact"
             className={cn(
-              "relative rounded-lg px-3 py-1.5 text-xs font-medium transition",
+              "rounded-lg px-3 py-1.5 text-xs font-medium transition",
               pathname === "/contact"
-                ? "text-[#F5F5F7]"
-                : "text-[#8E8E93] hover:text-[#F5F5F7]"
+                ? "bg-white/[0.06] text-[#F5F5F7] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)]"
+                : "text-[#8E8E93] hover:bg-white/[0.03] hover:text-[#F5F5F7]"
             )}
           >
             {t.nav.links.contact}
-            {pathname === "/contact" && (
-              <span className="absolute inset-x-3 -bottom-[1px] h-[2px] rounded-full bg-[#38BDF8]" />
-            )}
           </Link>
         </nav>
 
@@ -207,7 +203,7 @@ export function Navbar() {
 
           <Link
             href="/contact"
-            className="hidden rounded-full border border-[#38BDF8]/40 bg-[#38BDF8]/10 px-3.5 py-1.5 text-xs font-medium text-[#F5F5F7] transition hover:border-[#38BDF8] sm:inline-flex"
+            className="hidden rounded-full border border-white/[0.14] bg-white/[0.05] px-3.5 py-1.5 text-xs font-medium text-[#F5F5F7] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)] transition hover:border-white/[0.28] hover:bg-white/[0.09] sm:inline-flex"
           >
             {t.nav.cta}
           </Link>

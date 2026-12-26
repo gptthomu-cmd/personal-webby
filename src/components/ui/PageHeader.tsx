@@ -27,8 +27,8 @@ export function PageHeader({
         className
       )}
     >
-      <div className="bg-grid-pattern pointer-events-none absolute inset-0 opacity-60" />
-      <div className="pointer-events-none absolute -left-24 top-0 h-72 w-72 rounded-full bg-[#38BDF8]/8 blur-[120px]" />
+      <div className="bg-grid-pattern pointer-events-none absolute inset-0 opacity-50" />
+      <div className="pointer-events-none absolute -left-24 top-0 h-72 w-72 rounded-full bg-white/[0.03] blur-[120px]" />
 
       <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
         <motion.div
@@ -37,8 +37,8 @@ export function PageHeader({
           transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
           className="max-w-3xl space-y-4"
         >
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.03] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.22em] text-[#38BDF8] backdrop-blur-xl">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#38BDF8]" />
+          <div className="inline-flex items-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.03] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.22em] text-[#A1A1AA] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)] backdrop-blur-xl">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#E2E8F0]" />
             <span>{eyebrow}</span>
           </div>
 
@@ -50,15 +50,6 @@ export function PageHeader({
             <p className="text-sm leading-relaxed text-[#8E8E93] sm:text-base">
               {description}
             </p>
-          )}
-
-          {!reduced && (
-            <motion.div
-              initial={{ scaleX: 0 }}
-              animate={{ scaleX: 1 }}
-              transition={{ duration: 0.65, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-              className="h-px w-24 origin-left bg-gradient-to-r from-[#38BDF8] to-transparent"
-            />
           )}
 
           {children && <div className="pt-2">{children}</div>}
