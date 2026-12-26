@@ -61,7 +61,7 @@ export async function submitContactInquiry(
   // Optional Resend email delivery hook
   const resendKey = process.env.RESEND_API_KEY;
   const toEmail =
-    process.env.CONTACT_TO_EMAIL || "georgesthomasnedumpurath@gmail.com";
+    process.env.CONTACT_TO_EMAIL || "thomuthomus@gmail.com";
 
   if (resendKey) {
     const emailRes = await fetch("https://api.resend.com/emails", {

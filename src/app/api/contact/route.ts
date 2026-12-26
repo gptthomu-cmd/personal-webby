@@ -91,7 +91,7 @@ export async function POST(request: NextRequest) {
     `;
 
     const toEmail =
-      process.env.CONTACT_TO_EMAIL || "georgesthomasnedumpurath@gmail.com";
+      process.env.CONTACT_TO_EMAIL || "thomuthomus@gmail.com";
     const subjectLine = `[georgesthomas.in] ${category} — ${name}`;
     const autoReplyEnabled = process.env.CONTACT_AUTO_REPLY === "true";
 

@@ -3,7 +3,7 @@ export type Locale = "en" | "ml";
 export const SITE_LINKS = {
   canonicalDomain: "https://georgesthomas.in",
   secondaryDomain: "georgesthomas.com",
-  email: "georgesthomasnedumpurath@gmail.com",
+  email: "thomuthomus@gmail.com",
   location: "Thodupuzha, Kerala, India",
   chargeHub: {
     googleMaps:
@@ -487,7 +487,7 @@ export const SITE_CONTENT: Record<Locale, SiteDictionary> = {
       sections: [
         {
           heading: "1. Data Fiduciary",
-          body: "This website (georgesthomas.in) is operated by George S. Thomas, Managing Director at Nedumpurath Group (NKT Group), Thodupuzha, Kerala, India. For any privacy or data governance matters, contact georgesthomasnedumpurath@gmail.com.",
+          body: "This website (georgesthomas.in) is operated by George S. Thomas, Managing Director at Nedumpurath Group (NKT Group), Thodupuzha, Kerala, India. For any privacy or data governance matters, contact thomuthomus@gmail.com.",
         },
         {
           heading: "2. Data Collected & Cookieless Analytics",
@@ -507,7 +507,7 @@ export const SITE_CONTENT: Record<Locale, SiteDictionary> = {
         },
         {
           heading: "6. Consent Withdrawal & Grievance Contact",
-          body: "You may withdraw consent or exercise any of the above rights at any time by emailing georgesthomasnedumpurath@gmail.com with the subject line 'DPDP Data Request'. Requests are acknowledged and addressed promptly.",
+          body: "You may withdraw consent or exercise any of the above rights at any time by emailing thomuthomus@gmail.com with the subject line 'DPDP Data Request'. Requests are acknowledged and addressed promptly.",
         },
       ],
     },
@@ -841,7 +841,7 @@ export const SITE_CONTENT: Record<Locale, SiteDictionary> = {
       sections: [
         {
           heading: "1. ഡാറ്റാ ഫിഡ്യൂഷ്യറി",
-          body: "ഈ വെബ്സൈറ്റ് (georgesthomas.in) നടത്തുന്നത് തൊടുപുഴ നെടുമ്പുറത്ത് ഗ്രൂപ്പ് (NKT Group) മാനേജിംഗ് ഡയറക്ടർ ജോർജ് എസ്. തോമസ് ആണ്. ബന്ധപ്പെടാനുള്ള ഇമെയിൽ: georgesthomasnedumpurath@gmail.com.",
+          body: "ഈ വെബ്സൈറ്റ് (georgesthomas.in) നടത്തുന്നത് തൊടുപുഴ നെടുമ്പുറത്ത് ഗ്രൂപ്പ് (NKT Group) മാനേജിംഗ് ഡയറക്ടർ ജോർജ് എസ്. തോമസ് ആണ്. ബന്ധപ്പെടാനുള്ള ഇമെയിൽ: thomuthomus@gmail.com.",
         },
         {
           heading: "2. ശേഖരിക്കുന്ന വിവരങ്ങളും കുക്കീ-രഹിത അനലിറ്റിക്സും",
@@ -861,7 +861,7 @@ export const SITE_CONTENT: Record<Locale, SiteDictionary> = {
         },
         {
           heading: "6. സമ്മതം പിൻവലിക്കലും പരാതി പരിഹാരവും",
-          body: "ഏത് സമയത്തും 'DPDP Data Request' എന്ന വിഷയത്തോടെ georgesthomasnedumpurath@gmail.com എന്ന വിലാസത്തിൽ ഇമെയിൽ അയച്ച് നിങ്ങളുടെ അവകാശങ്ങൾ വിനിയോഗിക്കാം.",
+          body: "ഏത് സമയത്തും 'DPDP Data Request' എന്ന വിഷയത്തോടെ thomuthomus@gmail.com എന്ന വിലാസത്തിൽ ഇമെയിൽ അയച്ച് നിങ്ങളുടെ അവകാശങ്ങൾ വിനിയോഗിക്കാം.",
         },
       ],
     },
