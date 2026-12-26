@@ -1,6 +1,16 @@
 "use client";
 
+import dynamic from "next/dynamic";
+import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
+
+const RapierHeaderCanvas = dynamic(
+  () =>
+    import("@/components/three/RapierHeaderCanvas").then(
+      (mod) => mod.RapierHeaderCanvas
+    ),
+  { ssr: false }
+);
 
 /**
  * Architectural kinetic SVG motion graphic inspired by motion-primitives
@@ -8,19 +18,45 @@ import { motion, useReducedMotion } from "motion/react";
  */
 export function HeaderMotionGraphic() {
   const reduced = useReducedMotion();
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || reduced) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "100px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [reduced]);
 
   return (
     <div
+      ref={containerRef}
       aria-hidden="true"
-      className="pointer-events-none relative hidden h-52 w-64 select-none items-center justify-center lg:flex"
+      className="relative hidden h-52 w-64 select-none items-center justify-center lg:flex"
     >
       {/* Subtle radial obsidian depth */}
-      <div className="absolute inset-4 rounded-full bg-white/[0.02] blur-2xl" />
+      <div className="pointer-events-none absolute inset-4 rounded-full bg-white/[0.02] blur-2xl" />
+
+      {/* Live @react-three/rapier physics canvas */}
+      {!reduced && visible && (
+        <div className="absolute inset-0 z-10">
+          <RapierHeaderCanvas />
+        </div>
+      )}
 
       <svg
         viewBox="0 0 260 220"
         fill="none"
-        className="h-full w-full overflow-visible"
+        className="pointer-events-none h-full w-full overflow-visible"
       >
         <defs>
           <linearGradient id="beam-silver" x1="0%" y1="0%" x2="100%" y2="100%">
