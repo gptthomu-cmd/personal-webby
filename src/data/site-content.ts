@@ -70,6 +70,12 @@ export interface SiteDictionary {
     secondaryCta: string;
     scrollCue: string;
   };
+  roots: {
+    chapter: string;
+    title: string;
+    body: string;
+    tribute: string;
+  };
   ventures: {
     chapter: string;
     title: string;
@@ -164,14 +170,20 @@ export const SITE_CONTENT: Record<Locale, SiteDictionary> = {
       langToggle: "മലയാളം",
     },
     hero: {
-      eyebrow: "THODUPUZHA, KERALA • FOUNDER & SYSTEMS BUILDER",
-      headline: "George S. Thomas",
+      eyebrow: "Managing Director, Nedumpurath Group · Systems Builder · Creator",
+      headline: "George S. Thomas (Thomu)",
       subheadline:
-        "Managing Director at Nedumpurath Group. Building EV charging infrastructure, self-hosted AI systems, and digital craft.",
-      philosophy: "Dream in mind. Work in silence. Build with purpose. Leave a legacy.",
+        "Based in Thodupuzha, Kerala. Building compounding systems across business, technology, and digital media.",
+      philosophy: "Dream in mind → Work in silence → Build with purpose → Leave a legacy.",
       primaryCta: "Explore Ventures",
       secondaryCta: "Systems & Lab",
       scrollCue: "SCROLL",
+    },
+    roots: {
+      chapter: "ROOTS & LEGACY",
+      title: "Foundation & Family Heritage",
+      body: "Everything I build stands on the foundation laid by my grandfather, N.K. Thomas, who established the Nedumpurath Group in Thodupuzha. Rooted in the Nedumpurath and Kuzhalnadan families of Kerala, my goal is to carry that legacy forward—honoring its values while adapting it for the next generation.",
+      tribute: "In loving memory of my parents, Saji Thomas and Mini Abraham.",
     },
     ventures: {
       chapter: "01 / VENTURES",
@@ -502,14 +514,20 @@ export const SITE_CONTENT: Record<Locale, SiteDictionary> = {
       langToggle: "EN",
     },
     hero: {
-      eyebrow: "തൊടുപുഴ, കേരളം • സംരംഭകനും സിസ്റ്റംസ് ബിൽഡറും",
-      headline: "George S. Thomas",
+      eyebrow: "മാനേജിംഗ് ഡയറക്ടർ, നെടുമ്പുറത്ത് ഗ്രൂപ്പ് · സിസ്റ്റംസ് ബിൽഡർ · ക്രിയേറ്റർ",
+      headline: "ജോർജ് എസ്. തോമസ് (തോമു)",
       subheadline:
-        "നെടുമ്പുറത്ത് ഗ്രൂപ്പ് (NKT Group) മാനേജിംഗ് ഡയറക്ടർ. ഇ.വി ചാർജിംഗ് ഇൻഫ്രാസ്ട്രക്ചർ, സെൽഫ്-ഹോസ്റ്റഡ് എ.ഐ സംവിധാനങ്ങൾ, ഡിജിറ്റൽ ക്രാഫ്റ്റ് എന്നിവ നിർമ്മിക്കുന്നു.",
-      philosophy: "മനസ്സിൽ സ്വപ്നം കാണുക. നിശബ്ദമായി പ്രവർത്തിക്കുക. ലക്ഷ്യബോധത്തോടെ നിർമ്മിക്കുക. ഒരു പൈതൃകം ബാക്കിവെക്കുക.",
+        "തൊടുപുഴ, കേരളം. ബിസിനസ്സ്, സാങ്കേതികവിദ്യ, ഡിജിറ്റൽ മീഡിയ എന്നിവയിൽ ദീർഘകാല മൂല്യമുള്ള സംവിധാനങ്ങൾ നിർമ്മിക്കുന്നു.",
+      philosophy: "മനസ്സിൽ സ്വപ്നം → നിശ്ശബ്ദമായി അധ്വാനം → ലക്ഷ്യബോധത്തോടെ നിർമ്മാണം → ഒരു പൈതൃകം ബാക്കിവെയ്ക്കുക.",
       primaryCta: "സംരംഭങ്ങൾ കാണുക",
       secondaryCta: "സിസ്റ്റംസ് & ലാബ്",
       scrollCue: "താഴേക്ക്",
+    },
+    roots: {
+      chapter: "വേരുകളും പൈതൃകവും",
+      title: "പൈതൃകവും കുടുംബബന്ധവും",
+      body: "തൊടുപുഴയിൽ നെടുമ്പുറത്ത് ഗ്രൂപ്പിന് അടിത്തറ പാകിയ എന്റെ മുത്തച്ഛൻ എൻ.കെ. തോമസിന്റെ പാരമ്പര്യത്തിലാണ് ഇന്ന് ഞാൻ നിർമ്മിക്കുന്നതെല്ലാം നിലകൊള്ളുന്നത്. കേരളത്തിലെ നെടുമ്പുറത്ത്, കുഴൽനാടൻ കുടുംബങ്ങളുടെ മൂല്യങ്ങൾ മുറുകെപ്പിടിച്ചുകൊണ്ട് ആ പൈതൃകത്തെ പുതിയ തലമുറയിലേക്ക് നയിക്കുകയാണ് എന്റെ ലക്ഷ്യം.",
+      tribute: "എന്റെ പ്രിയ മാതാപിതാക്കളായ സജി തോമസിന്റെയും മിനി എബ്രഹാമിന്റെയും സ്നേഹസ്മരണയ്ക്ക് മുന്നിൽ.",
     },
     ventures: {
       chapter: "01 / സംരംഭങ്ങൾ",

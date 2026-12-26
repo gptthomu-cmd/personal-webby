@@ -70,6 +70,23 @@ export function TimelineAndPrinciples() {
             </div>
           </div>
         </FadeInSection>
+        {/* Roots & Legacy Tribute */}
+        <FadeInSection>
+          <GlassCard interactive={false} className="p-6 sm:p-8">
+            <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#38BDF8]">
+              {t.roots.chapter}
+            </p>
+            <h3 className="mt-2 text-xl font-semibold tracking-[-0.02em] text-[#F5F5F7]">
+              {t.roots.title}
+            </h3>
+            <p className="mt-3 text-sm leading-relaxed text-[#8E8E93]">
+              {t.roots.body}
+            </p>
+            <p className="mt-4 border-t border-white/[0.06] pt-4 font-mono text-xs text-[#E2E8F0]">
+              {t.roots.tribute}
+            </p>
+          </GlassCard>
+        </FadeInSection>
       </div>
     </section>
   );

@@ -19,18 +19,19 @@ const BIO_SECTIONS = [
     title: "Who I Am",
     accent: "cyan" as const,
     content: [
-      "I am George S. Thomas, building and operating under the personal brand THOMU (online identity: thomudidnot), based in Kerala, India.",
-      "I identify primarily as an entrepreneur, technology builder, AI orchestrator, digital creator, video editor, business operator, investor, gamer, and lifelong learner. Rather than defining myself by academic titles or a single narrow job description, I focus on connecting ideas, systems, and real-world execution.",
+      "I’m George S. Thomas—known online as Thomu (@thomudidnot)—an entrepreneur, systems builder, and creator based in Thodupuzha, Kerala.",
+      "I lead the Nedumpurath Group (NKT Group), modernizing a trusted local business legacy through commercial infrastructure and clean mobility. Beyond business operations, I design private AI workflows, personal operating systems, and modern web applications, while exploring video editing, VFX, and 3D printing.",
+      "My approach is simple: focus on one meaningful system at a time, keep the stack lean, and build things that compound over decades.",
     ],
   },
   {
     number: "02",
-    title: "My Background & Family Context",
+    title: "Roots & Legacy",
     accent: "teal" as const,
     content: [
-      "My path has been shaped by two complementary worlds: hands-on curiosity in computing, digital creation, and emerging technology on one side, and grounded exposure to real-world business operations through the Nedumpurath / NKT Group ecosystem in Thodupuzha on the other.",
-      "From a personal and family background perspective, I am the nephew of Mathew Kuzhalnadan, a public figure and politician from Kerala. While I deeply respect my family roots, my own identity, work, ventures, and ambitions remain completely independent—centered on entrepreneurship, technology systems, AI orchestration, and creative craft rather than politics.",
-      "Spending time across both digital systems and physical commercial ventures taught me early that great technology only matters when it creates clarity, reliability, or leverage in the real world.",
+      "Everything I build stands on the foundation laid by my grandfather, N.K. Thomas, who established the Nedumpurath Group in Thodupuzha. Rooted in the Nedumpurath and Kuzhalnadan families of Kerala, my goal is to carry that legacy forward—honoring its values while adapting it for the next generation.",
+      "From a family background perspective, I am also the nephew of Mathew Kuzhalnadan, a public figure and politician from Kerala. While I deeply respect my family roots, my own identity, work, ventures, and ambitions remain completely independent—centered on entrepreneurship, technology systems, AI orchestration, and creative craft rather than politics.",
+      "In loving memory of my parents, Saji Thomas and Mini Abraham.",
     ],
   },
   {
