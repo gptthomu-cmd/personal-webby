@@ -115,12 +115,29 @@ const UNIVERSE_NODES: UniverseNode[] = [
   },
 ];
 
+interface LifeOsDot {
+  id: string;
+  kind: string;
+  color: string;
+  position: [number, number, number];
+}
+
+interface LifeOsDotsPayload {
+  source: string;
+  app_url: string;
+  counts: Record<string, number>;
+  total_dots: number;
+  dots: LifeOsDot[];
+}
+
 function UniverseScene({
   selectedId,
   onSelect,
+  dots,
 }: {
   selectedId: string;
   onSelect: (id: string) => void;
+  dots: LifeOsDot[];
 }) {
   const groupRef = useRef<THREE.Group>(null);
   const core = UNIVERSE_NODES[0];
@@ -133,6 +150,17 @@ function UniverseScene({
 
   return (
     <group ref={groupRef}>
+      {/* Live THOMU Life OS Tasks, Goals, Projects, Habits, Notes & Hobbies as 3D Dots */}
+      {dots.map((dot) => (
+        <mesh key={dot.id} position={dot.position}>
+          <sphereGeometry args={[0.048, 8, 8]} />
+          <meshStandardMaterial
+            color={dot.color}
+            emissive={dot.color}
+            emissiveIntensity={0.95}
+          />
+        </mesh>
+      ))}
       {UNIVERSE_NODES.slice(1).map((node) => (
         <Line
           key={`edge-${node.id}`}
@@ -182,6 +210,18 @@ function UniverseScene({
 export function ThomuUniverse3D() {
   const [selectedId, setSelectedId] = useState("core");
   const [use2DFallback, setUse2DFallback] = useState(false);
+  const [lifeOsData, setLifeOsData] = useState<LifeOsDotsPayload | null>(null);
+
+  useEffect(() => {
+    fetch("https://lifeos-api-one.vercel.app/api/v1/public/universe-dots")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: LifeOsDotsPayload | null) => {
+        if (data && Array.isArray(data.dots)) setLifeOsData(data);
+      })
+      .catch(() => {
+        // Keep static nodes if offline
+      });
+  }, []);
 
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -212,11 +252,20 @@ export function ThomuUniverse3D() {
             <ambientLight intensity={0.45} />
             <pointLight position={[6, 6, 6]} intensity={1.1} color="#38BDF8" />
             <pointLight position={[-6, -4, 4]} intensity={0.7} color="#D6B36A" />
-            <UniverseScene selectedId={selectedId} onSelect={setSelectedId} />
+            <UniverseScene
+              selectedId={selectedId}
+              onSelect={setSelectedId}
+              dots={lifeOsData?.dots ?? []}
+            />
             <OrbitControls enableDamping dampingFactor={0.06} minDistance={4} maxDistance={11} />
           </Canvas>
-          <div className="pointer-events-none absolute bottom-3 left-3 rounded-lg border border-white/10 bg-[#050507]/80 px-3 py-1 font-mono text-[10px] text-[#8E8E93] backdrop-blur-md">
-            Drag to orbit · Scroll to zoom · Click any node
+          <div className="pointer-events-none absolute bottom-3 left-3 flex flex-wrap items-center gap-2 rounded-lg border border-white/10 bg-[#050507]/80 px-3 py-1 font-mono text-[10px] text-[#8E8E93] backdrop-blur-md">
+            <span>Drag to orbit · Scroll to zoom · Click any node</span>
+            {lifeOsData ? (
+              <span className="text-[#22D3EE]">
+                · {lifeOsData.dots.length} Live Life OS 3D Dots
+              </span>
+            ) : null}
           </div>
           <button
             type="button"
@@ -278,7 +327,20 @@ export function ThomuUniverse3D() {
             </div>
           </div>
 
-          <div className="mt-6 border-t border-white/[0.06] pt-4">
+          <div className="mt-6 space-y-2.5 border-t border-white/[0.06] pt-4">
+            {lifeOsData ? (
+              <div className="rounded-xl border border-[#22D3EE]/25 bg-[#22D3EE]/5 p-3">
+                <p className="font-mono text-[10px] uppercase tracking-wider text-[#22D3EE]">
+                  Live THOMU Life OS Dots
+                </p>
+                <div className="mt-1.5 flex flex-wrap gap-1.5 font-mono text-[10px] text-[#8E8E93]">
+                  <span>Tasks: {lifeOsData.counts.tasks ?? 0}</span>
+                  <span>· Goals: {lifeOsData.counts.goals ?? 0}</span>
+                  <span>· Projects: {lifeOsData.counts.projects ?? 0}</span>
+                  <span>· Habits: {lifeOsData.counts.habits ?? 0}</span>
+                </div>
+              </div>
+            ) : null}
             <Link
               href={selected.href}
               className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#38BDF8]/40 bg-[#38BDF8]/12 px-4 py-2.5 text-xs font-medium text-[#F5F5F7] transition hover:border-[#38BDF8]"
@@ -286,6 +348,15 @@ export function ThomuUniverse3D() {
               Open {selected.label}
               <ArrowUpRight className="h-3.5 w-3.5 text-[#38BDF8]" />
             </Link>
+            <a
+              href="https://lifeos-ebon-delta.vercel.app/universe"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-4 py-2 text-[11px] font-medium text-[#8E8E93] transition hover:border-[#22D3EE]/40 hover:text-[#F5F5F7]"
+            >
+              Open THOMU Life OS 3D
+              <ArrowUpRight className="h-3.5 w-3.5 text-[#22D3EE]" />
+            </a>
           </div>
         </div>
       </div>

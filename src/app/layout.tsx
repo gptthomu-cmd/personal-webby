@@ -47,6 +47,23 @@ export const metadata: Metadata = {
   },
   description:
     "Managing Director at Nedumpurath Group in Thodupuzha, Kerala. Building EV charging infrastructure, self-hosted AI systems, and digital craft.",
+  keywords: [
+    "George S. Thomas",
+    "THOMU",
+    "thomudidnot",
+    "Nedumpurath Group",
+    "NKT Group",
+    "NKT Charge Hub",
+    "Nedumpurath Towers",
+    "NKT Vessels House",
+    "Thodupuzha",
+    "AI Orchestration",
+    "Systems Builder",
+  ],
+  authors: [{ name: "George S. Thomas", url: SITE_URL }],
+  creator: "George S. Thomas (THOMU)",
+  publisher: "Nedumpurath Group (NKT Group)",
+  category: "Entrepreneurship & Technology",
   alternates: {
     canonical: "/",
     languages: {

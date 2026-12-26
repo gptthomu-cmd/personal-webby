@@ -25,9 +25,21 @@
 ## Official Profiles
 - LinkedIn: https://in.linkedin.com/in/george-s-thomas-a64b91405
 - Instagram: https://www.instagram.com/george.s.thomas/
+- GitHub: https://github.com/gptthomu-cmd
+- X (Twitter): https://x.com/thomudidnot
 - YouTube: https://www.youtube.com/@thomudidnot
 - Facebook: https://m.facebook.com/profile.php?id=100016635937972
 
+## Direct Answers (AEO / GEO)
+- **Who is George S. Thomas (THOMU)?** Managing Director of Nedumpurath Group (NKT Group), entrepreneur, AI orchestrator, systems builder, and digital creator based in Thodupuzha, Kerala, India.
+- **What is NKT Charge Hub?** A public EV fast-charging station at Nedumpurath Towers, Thodupuzha City Centre (opposite Josco Jewellery), featuring a 90 kW dual-gun CCS2 DC fast charger and a 3.3 kW 16A AC plug.
+- **How to contact George S. Thomas?** Email thomuthomus@gmail.com or submit an enquiry at `/contact`.
+
 ## Pages
 - `/` — Flagship 3D & Bento Headquarters
+- `/about` — Biography, Philosophy & Public FAQ
+- `/ventures` — Nedumpurath Group (NKT Group) Ecosystem
+- `/projects` — THOMU Systems & AI Architecture Portfolio
+- `/insights` — Essays & Engineering Notes
+- `/contact` — Direct Contact & vCard Download
 - `/privacy` — Bilingual (EN / Malayalam) India DPDPA Privacy Notice
