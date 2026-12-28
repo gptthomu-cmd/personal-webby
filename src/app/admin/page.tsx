@@ -22,7 +22,9 @@ import {
   Radar,
   RefreshCw,
   Send,
+  Server,
   ShieldCheck,
+  Sparkles,
   Trash2,
 } from "lucide-react";
 import { PROJECTS } from "@/data/projects";
@@ -51,6 +53,15 @@ interface AdminEnquiry {
 
 interface OverviewData {
   siteUrl: string;
+  contactToEmail?: string;
+  deployment?: {
+    env: string;
+    region: string;
+    commitSha: string;
+    commitRef: string;
+    commitMessage: string;
+    nodeVersion: string;
+  };
   capabilities: Capabilities;
   enquiries: AdminEnquiry[];
   enquiriesError: string | null;
@@ -85,6 +96,10 @@ export default function AdminPage() {
   const [probeTimestamp, setProbeTimestamp] = useState<string>("");
   const [registryTab, setRegistryTab] = useState<RegistryTab>("projects");
   const [copiedKey, setCopiedKey] = useState<string>("");
+  const [aiQuestion, setAiQuestion] = useState("What is NKT Charge Hub?");
+  const [aiAnswer, setAiAnswer] = useState("");
+  const [aiMode, setAiMode] = useState("");
+  const [aiBusy, setAiBusy] = useState(false);
 
   const loadOverview = useCallback(async () => {
     setOverviewLoading(true);
@@ -238,6 +253,29 @@ export default function AdminPage() {
     } catch {}
   };
 
+  const handleTestAssistant = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!aiQuestion.trim()) return;
+    setAiBusy(true);
+    setAiAnswer("");
+    setAiMode("");
+    try {
+      const res = await fetch("/api/assistant", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question: aiQuestion }),
+      });
+      const data = await res.json();
+      setAiAnswer(data.answer || data.error || "No response.");
+      setAiMode(data.mode || (res.ok ? "ok" : "error"));
+    } catch {
+      setAiAnswer("Network error while testing assistant.");
+      setAiMode("error");
+    } finally {
+      setAiBusy(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex min-h-[70vh] items-center justify-center bg-[#050507] text-sm text-[#8E8E93]">
@@ -340,6 +378,33 @@ export default function AdminPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
+            <a
+              href="https://vercel.com/georgesthomashobbies/personal-webby"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2 text-xs font-medium text-[#F5F5F7] transition hover:border-[#38BDF8]/40"
+            >
+              Vercel
+              <ExternalLink className="h-3 w-3 text-[#38BDF8]" />
+            </a>
+            <a
+              href="https://supabase.com/dashboard/project/hyvvalfwyicckoyraqrc"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2 text-xs font-medium text-[#F5F5F7] transition hover:border-[#14B8A6]/40"
+            >
+              Supabase
+              <ExternalLink className="h-3 w-3 text-[#14B8A6]" />
+            </a>
+            <a
+              href="https://github.com/gptthomu-cmd/personal-webby"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2 text-xs font-medium text-[#F5F5F7] transition hover:border-white/25"
+            >
+              GitHub
+              <ExternalLink className="h-3 w-3 text-[#8E8E93]" />
+            </a>
             <a
               href="https://search.google.com/search-console"
               target="_blank"
@@ -747,6 +812,96 @@ export default function AdminPage() {
                 )}
               </button>
             ))}
+          </div>
+        </div>
+
+        {/* Deployment Runtime + AI Assistant Diagnostics */}
+        <div className="grid gap-6 lg:grid-cols-2">
+          <div className="liquid-glass rounded-2xl p-6">
+            <div className="flex items-center gap-2 text-[#14B8A6]">
+              <Server className="h-4 w-4" />
+              <h2 className="text-base font-semibold text-[#F5F5F7]">
+                Runtime &amp; Deployment Metadata
+              </h2>
+            </div>
+            <div className="mt-4 grid grid-cols-2 gap-3">
+              {[
+                { label: "Environment", value: overview?.deployment?.env || "production" },
+                { label: "Region", value: overview?.deployment?.region || "iad1" },
+                {
+                  label: "Git Commit",
+                  value: `${overview?.deployment?.commitRef || "main"} @ ${
+                    overview?.deployment?.commitSha || "local"
+                  }`,
+                },
+                { label: "Node Runtime", value: overview?.deployment?.nodeVersion || "v22" },
+              ].map((stat) => (
+                <div
+                  key={stat.label}
+                  className="rounded-xl border border-white/[0.06] bg-[#050507]/70 px-3.5 py-2.5"
+                >
+                  <p className="font-mono text-[10px] uppercase text-[#8E8E93]">
+                    {stat.label}
+                  </p>
+                  <p className="mt-0.5 truncate font-mono text-xs text-[#F5F5F7]">
+                    {stat.value}
+                  </p>
+                </div>
+              ))}
+            </div>
+            {overview?.deployment?.commitMessage && (
+              <p className="mt-3 truncate rounded-xl border border-white/[0.06] bg-[#050507]/70 px-3.5 py-2 font-mono text-[11px] text-[#8E8E93]">
+                {overview.deployment.commitMessage}
+              </p>
+            )}
+            {overview?.contactToEmail && (
+              <p className="mt-2 font-mono text-[11px] text-[#8E8E93]">
+                Enquiry route target:{" "}
+                <span className="text-[#F5F5F7]">{overview.contactToEmail}</span>
+              </p>
+            )}
+          </div>
+
+          <div className="liquid-glass rounded-2xl p-6">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-[#38BDF8]">
+                <Sparkles className="h-4 w-4" />
+                <h2 className="text-base font-semibold text-[#F5F5F7]">
+                  Public AI Assistant Tester
+                </h2>
+              </div>
+              {aiMode && (
+                <span className="rounded-full border border-[#38BDF8]/30 bg-[#38BDF8]/10 px-2.5 py-0.5 font-mono text-[10px] uppercase text-[#38BDF8]">
+                  mode: {aiMode}
+                </span>
+              )}
+            </div>
+            <form onSubmit={handleTestAssistant} className="mt-4 flex gap-2">
+              <input
+                type="text"
+                value={aiQuestion}
+                onChange={(e) => setAiQuestion(e.target.value)}
+                placeholder="Ask a test question..."
+                className="flex-1 rounded-xl border border-white/10 bg-[#050507] px-3.5 py-2 text-xs text-[#F5F5F7] placeholder-[#8E8E93]/60 outline-none focus:border-[#38BDF8]/60"
+              />
+              <button
+                type="submit"
+                disabled={aiBusy}
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-[#38BDF8]/45 bg-[#38BDF8]/15 px-4 py-2 text-xs font-medium text-[#F5F5F7] transition hover:border-[#38BDF8] disabled:opacity-50"
+              >
+                {aiBusy ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin text-[#38BDF8]" />
+                ) : (
+                  <Send className="h-3.5 w-3.5 text-[#38BDF8]" />
+                )}
+                Test
+              </button>
+            </form>
+            {aiAnswer && (
+              <p className="mt-3 rounded-xl border border-white/[0.06] bg-[#050507]/70 p-3 text-xs leading-relaxed text-[#8E8E93]">
+                {aiAnswer}
+              </p>
+            )}
           </div>
         </div>
 

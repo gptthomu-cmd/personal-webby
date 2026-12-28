@@ -59,6 +59,16 @@ export async function GET() {
 
   return NextResponse.json({
     siteUrl: getSiteUrl(),
+    contactToEmail:
+      process.env.CONTACT_TO_EMAIL || "thomuthomus@gmail.com",
+    deployment: {
+      env: process.env.VERCEL_ENV || process.env.NODE_ENV || "development",
+      region: process.env.VERCEL_REGION || "local",
+      commitSha: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) || "local",
+      commitRef: process.env.VERCEL_GIT_COMMIT_REF || "main",
+      commitMessage: process.env.VERCEL_GIT_COMMIT_MESSAGE || "",
+      nodeVersion: process.version,
+    },
     capabilities,
     enquiries,
     enquiriesError,
