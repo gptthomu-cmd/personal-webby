@@ -1,6 +1,70 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
+import { getSupabaseAdmin, logAdminAudit } from "@/lib/supabase-admin";
+
+const ALLOWED_STATUSES = new Set([
+  "NEW",
+  "REVIEWING",
+  "RESPONDED",
+  "CLOSED",
+  "ARCHIVED",
+]);
+
+export async function PATCH(request: NextRequest) {
+  const authed = await isAdminAuthenticated();
+  if (!authed) {
+    return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
+  }
+
+  const supabase = getSupabaseAdmin();
+  if (!supabase) {
+    return NextResponse.json(
+      { error: "Supabase is not configured." },
+      { status: 503 }
+    );
+  }
+
+  try {
+    const body = await request.json();
+    const id = typeof body?.id === "string" ? body.id.trim() : "";
+    if (!id) {
+      return NextResponse.json({ error: "Missing enquiry id." }, { status: 400 });
+    }
+
+    const patch: Record<string, unknown> = {
+      updated_at: new Date().toISOString(),
+    };
+
+    if (typeof body?.status === "string") {
+      const upper = body.status.trim().toUpperCase();
+      if (!ALLOWED_STATUSES.has(upper)) {
+        return NextResponse.json({ error: "Invalid status." }, { status: 400 });
+      }
+      patch.status = upper;
+    }
+
+    if (typeof body?.internal_notes === "string") {
+      patch.internal_notes = body.internal_notes.slice(0, 2000);
+    }
+
+    const { error } = await supabase
+      .from("contact_enquiries")
+      .update(patch)
+      .eq("id", id);
+
+    if (error) {
+      return NextResponse.json({ error: error.message }, { status: 500 });
+    }
+
+    await logAdminAudit("enquiry.update", id, "ok", { status: patch.status });
+    return NextResponse.json({ ok: true });
+  } catch {
+    return NextResponse.json(
+      { error: "Invalid request payload." },
+      { status: 400 }
+    );
+  }
+}
 
 export async function DELETE(request: NextRequest) {
   const authed = await isAdminAuthenticated();
@@ -13,9 +77,8 @@ export async function DELETE(request: NextRequest) {
     return NextResponse.json({ error: "Missing enquiry id." }, { status: 400 });
   }
 
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!supabaseUrl || !supabaseKey) {
+  const supabase = getSupabaseAdmin();
+  if (!supabase) {
     return NextResponse.json(
       { error: "Supabase is not configured." },
       { status: 503 }
@@ -23,9 +86,6 @@ export async function DELETE(request: NextRequest) {
   }
 
   try {
-    const supabase = createClient(supabaseUrl, supabaseKey, {
-      auth: { persistSession: false },
-    });
     const { error } = await supabase
       .from("contact_enquiries")
       .delete()
@@ -34,6 +94,8 @@ export async function DELETE(request: NextRequest) {
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
+
+    await logAdminAudit("enquiry.delete", id, "ok");
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json(

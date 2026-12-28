@@ -67,6 +67,8 @@ export async function POST(request: NextRequest) {
           phone: phone || null,
           category,
           message,
+          reference_id: referenceId,
+          status: "NEW",
         });
         if (!dbErr) savedToDatabase = true;
       } catch {

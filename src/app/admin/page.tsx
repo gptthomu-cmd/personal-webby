@@ -15,6 +15,7 @@ import {
   Globe,
   Inbox,
   Layers,
+  LayoutDashboard,
   Loader2,
   Lock,
   LogOut,
@@ -23,7 +24,10 @@ import {
   RefreshCw,
   Send,
   Server,
+  Share2,
+  Shield,
   ShieldCheck,
+  Sliders,
   Sparkles,
   Trash2,
 } from "lucide-react";
@@ -43,11 +47,23 @@ interface Capabilities {
 
 interface AdminEnquiry {
   id: string;
+  reference_id: string | null;
   name: string;
   email: string;
   phone: string | null;
   category: string;
   message: string;
+  status: string;
+  internal_notes: string | null;
+  created_at: string;
+}
+
+interface AdminAuditLog {
+  id: string;
+  actor: string;
+  action: string;
+  target: string;
+  result: string;
   created_at: string;
 }
 
@@ -64,6 +80,7 @@ interface OverviewData {
   };
   capabilities: Capabilities;
   enquiries: AdminEnquiry[];
+  auditLogs?: AdminAuditLog[];
   enquiriesError: string | null;
 }
 
@@ -74,7 +91,16 @@ interface ProbeResult {
   ms: number;
 }
 
+type AdminSection = "overview" | "crm" | "cms" | "seo-media" | "security";
 type RegistryTab = "projects" | "ventures" | "insights" | "ideas";
+
+const ENQUIRY_STATUSES = [
+  "NEW",
+  "REVIEWING",
+  "RESPONDED",
+  "CLOSED",
+  "ARCHIVED",
+] as const;
 
 export default function AdminPage() {
   const [loading, setLoading] = useState(true);
@@ -84,32 +110,60 @@ export default function AdminPage() {
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
+  const [section, setSection] = useState<AdminSection>("overview");
   const [overview, setOverview] = useState<OverviewData | null>(null);
   const [overviewLoading, setOverviewLoading] = useState(false);
+
   const [indexNowStatus, setIndexNowStatus] = useState<string>("");
   const [indexNowBusy, setIndexNowBusy] = useState(false);
   const [customUrl, setCustomUrl] = useState("");
+
   const [enquiryFilter, setEnquiryFilter] = useState("");
+  const [statusFilter, setStatusFilter] = useState<string>("ALL");
+  const [notesDraft, setNotesDraft] = useState<Record<string, string>>({});
+  const [savingId, setSavingId] = useState<string>("");
 
   const [probeBusy, setProbeBusy] = useState(false);
   const [probeResults, setProbeResults] = useState<ProbeResult[]>([]);
   const [probeTimestamp, setProbeTimestamp] = useState<string>("");
+
   const [registryTab, setRegistryTab] = useState<RegistryTab>("projects");
   const [copiedKey, setCopiedKey] = useState<string>("");
+
   const [aiQuestion, setAiQuestion] = useState("What is NKT Charge Hub?");
   const [aiAnswer, setAiAnswer] = useState("");
   const [aiMode, setAiMode] = useState("");
   const [aiBusy, setAiBusy] = useState(false);
+
   const [testMailBusy, setTestMailBusy] = useState(false);
   const [testMailStatus, setTestMailStatus] = useState("");
+
+  const [featureFlags, setFeatureFlags] = useState<Record<string, boolean>>({
+    enableAssistant: true,
+    enableLabPreviews: true,
+    enableBilingualToggle: true,
+  });
+  const [settingsSaved, setSettingsSaved] = useState("");
 
   const loadOverview = useCallback(async () => {
     setOverviewLoading(true);
     try {
-      const res = await fetch("/api/admin/overview");
-      if (res.ok) {
-        const data = (await res.json()) as OverviewData;
+      const [ovRes, setRes] = await Promise.all([
+        fetch("/api/admin/overview"),
+        fetch("/api/admin/settings"),
+      ]);
+      if (ovRes.ok) {
+        const data = (await ovRes.json()) as OverviewData;
         setOverview(data);
+      }
+      if (setRes.ok) {
+        const sData = await setRes.json();
+        if (sData?.settings?.feature_flags) {
+          setFeatureFlags((prev) => ({
+            ...prev,
+            ...sData.settings.feature_flags,
+          }));
+        }
       }
     } finally {
       setOverviewLoading(false);
@@ -202,7 +256,36 @@ export default function AdminPage() {
     }
   };
 
+  const handleUpdateEnquiry = async (
+    id: string,
+    patch: { status?: string; internal_notes?: string }
+  ) => {
+    setSavingId(id);
+    try {
+      const res = await fetch("/api/admin/enquiries", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, ...patch }),
+      });
+      if (res.ok) {
+        setOverview((prev) =>
+          prev
+            ? {
+                ...prev,
+                enquiries: prev.enquiries.map((item) =>
+                  item.id === id ? { ...item, ...patch } : item
+                ),
+              }
+            : prev
+        );
+      }
+    } finally {
+      setSavingId("");
+    }
+  };
+
   const handleDeleteEnquiry = async (id: string) => {
+    if (!window.confirm("Delete this enquiry permanently?")) return;
     const res = await fetch(
       `/api/admin/enquiries?id=${encodeURIComponent(id)}`,
       { method: "DELETE" }
@@ -221,7 +304,18 @@ export default function AdminPage() {
 
   const handleExportCsv = () => {
     if (!overview?.enquiries.length) return;
-    const headers = ["id", "name", "email", "phone", "category", "message", "created_at"];
+    const headers = [
+      "id",
+      "reference_id",
+      "status",
+      "name",
+      "email",
+      "phone",
+      "category",
+      "message",
+      "internal_notes",
+      "created_at",
+    ];
     const escapeCsv = (val: string | null) =>
       `"${String(val ?? "").replace(/"/g, '""')}"`;
     const rows = [
@@ -229,16 +323,21 @@ export default function AdminPage() {
       ...overview.enquiries.map((e) =>
         [
           escapeCsv(e.id),
+          escapeCsv(e.reference_id),
+          escapeCsv(e.status),
           escapeCsv(e.name),
           escapeCsv(e.email),
           escapeCsv(e.phone),
           escapeCsv(e.category),
           escapeCsv(e.message),
+          escapeCsv(e.internal_notes),
           escapeCsv(e.created_at),
         ].join(",")
       ),
     ];
-    const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const blob = new Blob([rows.join("\n")], {
+      type: "text/csv;charset=utf-8;",
+    });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -296,6 +395,22 @@ export default function AdminPage() {
     }
   };
 
+  const handleSaveFlags = async () => {
+    setSettingsSaved("");
+    const res = await fetch("/api/admin/settings", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ key: "feature_flags", value: featureFlags }),
+    });
+    if (res.ok) {
+      setSettingsSaved("Feature flags saved to Supabase.");
+      await loadOverview();
+    } else {
+      const data = await res.json().catch(() => ({}));
+      setSettingsSaved(data.error || "Unable to save settings.");
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex min-h-[70vh] items-center justify-center bg-[#050507] text-sm text-[#8E8E93]">
@@ -319,7 +434,7 @@ export default function AdminPage() {
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-[#8E8E93]">
             {configured
-              ? "Enter your server-configured admin passcode to access diagnostics, IndexNow controls, and enquiry logs."
+              ? "Enter your server-configured admin passcode to access diagnostics, CRM enquiries, SEO controls, and audit logs."
               : "Admin access is currently disabled. Set ADMIN_PASSCODE in your environment variables to enable."}
           </p>
 
@@ -357,52 +472,67 @@ export default function AdminPage() {
   const activeOrigin = overview?.siteUrl || SITE_LINKS.canonicalDomain;
 
   const filteredEnquiries = (overview?.enquiries || []).filter((item) => {
+    const matchesStatus =
+      statusFilter === "ALL" || (item.status || "NEW") === statusFilter;
     const q = enquiryFilter.trim().toLowerCase();
-    if (!q) return true;
-    return (
+    const matchesQuery =
+      !q ||
       item.name.toLowerCase().includes(q) ||
       item.email.toLowerCase().includes(q) ||
       item.category.toLowerCase().includes(q) ||
-      item.message.toLowerCase().includes(q)
-    );
+      item.message.toLowerCase().includes(q) ||
+      (item.reference_id || "").toLowerCase().includes(q);
+    return matchesStatus && matchesQuery;
   });
 
   const capabilityRows = caps
     ? [
         { label: "Mail Delivery (Resend / SMTP)", ok: caps.mailConfigured },
-        { label: "Supabase Enquiry Backup", ok: caps.supabaseConfigured },
+        { label: "Supabase Lead & Settings DB", ok: caps.supabaseConfigured },
         { label: "Cloudflare Turnstile", ok: caps.turnstileConfigured },
         { label: "Gemini AI Assistant", ok: caps.geminiConfigured },
         { label: "IndexNow Endpoint", ok: caps.indexNowConfigured },
       ]
     : [];
 
+  const navTabs: Array<{
+    id: AdminSection;
+    label: string;
+    icon: typeof LayoutDashboard;
+  }> = [
+    { id: "overview", label: "Overview", icon: LayoutDashboard },
+    { id: "crm", label: "Enquiries CRM", icon: Inbox },
+    { id: "cms", label: "CMS Registry", icon: Layers },
+    { id: "seo-media", label: "Media & Search", icon: Share2 },
+    { id: "security", label: "Security & Flags", icon: Shield },
+  ];
+
   return (
-    <div className="min-h-screen bg-[#050507] py-16 sm:py-20">
-      <div className="mx-auto max-w-6xl space-y-8 px-4 sm:px-6">
+    <div className="min-h-screen bg-[#050507] py-12 sm:py-16">
+      <div className="mx-auto max-w-6xl space-y-6 px-4 sm:px-6">
         {/* Top Bar */}
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.06] pb-6">
           <div>
             <div className="flex items-center gap-2 text-[#14B8A6]">
               <ShieldCheck className="h-4 w-4" />
               <span className="font-mono text-xs uppercase tracking-[0.2em]">
-                Authenticated Session · 8h TTL
+                THOMU Admin OS · 8h HMAC Session
               </span>
             </div>
             <h1 className="mt-2 text-3xl font-semibold tracking-[-0.03em] text-[#F5F5F7]">
-              THOMU Control Console
+              Control Center
             </h1>
             <p className="mt-1 font-mono text-xs text-[#8E8E93]">
               Active origin: {activeOrigin}
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             <a
               href="https://vercel.com/georgesthomashobbies/personal-webby"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2 text-xs font-medium text-[#F5F5F7] transition hover:border-[#38BDF8]/40"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-medium text-[#F5F5F7] transition hover:border-[#38BDF8]/40"
             >
               Vercel
               <ExternalLink className="h-3 w-3 text-[#38BDF8]" />
@@ -411,25 +541,16 @@ export default function AdminPage() {
               href="https://supabase.com/dashboard/project/hyvvalfwyicckoyraqrc"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2 text-xs font-medium text-[#F5F5F7] transition hover:border-[#14B8A6]/40"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-medium text-[#F5F5F7] transition hover:border-[#14B8A6]/40"
             >
               Supabase
               <ExternalLink className="h-3 w-3 text-[#14B8A6]" />
             </a>
             <a
-              href="https://github.com/gptthomu-cmd/personal-webby"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2 text-xs font-medium text-[#F5F5F7] transition hover:border-white/25"
-            >
-              GitHub
-              <ExternalLink className="h-3 w-3 text-[#8E8E93]" />
-            </a>
-            <a
               href="https://search.google.com/search-console"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2 text-xs font-medium text-[#F5F5F7] transition hover:border-[#38BDF8]/40"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-medium text-[#F5F5F7] transition hover:border-[#38BDF8]/40"
             >
               Search Console
               <ExternalLink className="h-3 w-3 text-[#38BDF8]" />
@@ -438,7 +559,7 @@ export default function AdminPage() {
               type="button"
               onClick={loadOverview}
               disabled={overviewLoading}
-              className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2 text-xs font-medium text-[#F5F5F7] transition hover:border-white/25 disabled:opacity-50"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-medium text-[#F5F5F7] transition hover:border-white/25 disabled:opacity-50"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 text-[#38BDF8] ${
@@ -450,166 +571,582 @@ export default function AdminPage() {
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2 text-xs font-medium text-[#8E8E93] transition hover:border-red-400/40 hover:text-[#F5F5F7]"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2 text-xs font-medium text-[#8E8E93] transition hover:border-red-400/40 hover:text-[#F5F5F7]"
             >
               <LogOut className="h-3.5 w-3.5" />
-              Lock Session
+              Lock
             </button>
           </div>
         </div>
 
-        {/* Content Inventory Metrics (Clickable to Switch Registry Tab) */}
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            {
-              key: "projects" as const,
-              icon: Layers,
-              color: "text-[#38BDF8]",
-              count: PROJECTS.length,
-              label: "Projects in Schema",
-            },
-            {
-              key: "ventures" as const,
-              icon: Compass,
-              color: "text-[#D6B36A]",
-              count: VENTURES.length,
-              label: "Ventures Configured",
-            },
-            {
-              key: "insights" as const,
-              icon: FileText,
-              color: "text-[#14B8A6]",
-              count: ARTICLES.length,
-              label: "Published Insights",
-            },
-            {
-              key: "ideas" as const,
-              icon: Cpu,
-              color: "text-[#38BDF8]",
-              count: IDEAS.length,
-              label: "Ideas in Lab",
-            },
-          ].map((card) => {
-            const Icon = card.icon;
-            const active = registryTab === card.key;
+        {/* Module Navigation */}
+        <nav
+          aria-label="Admin Modules"
+          className="flex flex-wrap gap-2 border-b border-white/[0.06] pb-4"
+        >
+          {navTabs.map((tab) => {
+            const Icon = tab.icon;
+            const active = section === tab.id;
             return (
               <button
-                key={card.key}
+                key={tab.id}
                 type="button"
-                onClick={() => setRegistryTab(card.key)}
-                className={`liquid-glass rounded-2xl p-5 text-left transition ${
+                onClick={() => setSection(tab.id)}
+                className={`inline-flex min-h-10 items-center gap-2 rounded-xl px-4 py-2 text-xs font-medium transition ${
                   active
-                    ? "border-[#38BDF8]/45 bg-[#38BDF8]/[0.06]"
-                    : "hover:border-white/25"
+                    ? "border border-[#38BDF8]/45 bg-[#38BDF8]/15 text-[#F5F5F7]"
+                    : "border border-white/[0.08] bg-white/[0.02] text-[#8E8E93] hover:text-[#F5F5F7]"
                 }`}
               >
-                <Icon className={`h-5 w-5 ${card.color}`} />
-                <p className="mt-3 text-2xl font-semibold text-[#F5F5F7]">
-                  {card.count}
-                </p>
-                <p className="text-xs text-[#8E8E93]">{card.label}</p>
+                <Icon
+                  className={`h-3.5 w-3.5 ${
+                    active ? "text-[#38BDF8]" : "text-[#8E8E93]"
+                  }`}
+                />
+                {tab.label}
               </button>
             );
           })}
-        </div>
+        </nav>
 
-        {/* System Health + IndexNow Controls */}
-        <div className="grid gap-6 lg:grid-cols-2">
-          <div className="liquid-glass rounded-2xl p-6">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-[#38BDF8]">
-                <Activity className="h-4 w-4" />
-                <h2 className="text-base font-semibold text-[#F5F5F7]">
-                  System &amp; Integration Status
-                </h2>
-              </div>
-              <a
-                href="/api/health"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 font-mono text-[11px] text-[#8E8E93] hover:text-[#38BDF8]"
-              >
-                /api/health
-                <ExternalLink className="h-3 w-3" />
-              </a>
+        {/* OVERVIEW SECTION */}
+        {section === "overview" && (
+          <div className="space-y-6">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {[
+                { icon: Layers, color: "text-[#38BDF8]", count: PROJECTS.length, label: "Projects" },
+                { icon: Compass, color: "text-[#D6B36A]", count: VENTURES.length, label: "Ventures" },
+                { icon: FileText, color: "text-[#14B8A6]", count: ARTICLES.length, label: "Insights" },
+                { icon: Cpu, color: "text-[#38BDF8]", count: IDEAS.length, label: "Lab Ideas" },
+              ].map((card) => {
+                const Icon = card.icon;
+                return (
+                  <div key={card.label} className="liquid-glass rounded-2xl p-5">
+                    <Icon className={`h-5 w-5 ${card.color}`} />
+                    <p className="mt-3 text-2xl font-semibold text-[#F5F5F7]">
+                      {card.count}
+                    </p>
+                    <p className="text-xs text-[#8E8E93]">{card.label}</p>
+                  </div>
+                );
+              })}
             </div>
 
-            <div className="mt-5 space-y-2.5">
-              {capabilityRows.map((row) => (
-                <div
-                  key={row.label}
-                  className="flex items-center justify-between rounded-xl border border-white/[0.06] bg-[#050507]/70 px-4 py-2.5"
-                >
-                  <span className="text-xs text-[#F5F5F7]">{row.label}</span>
-                  <span
-                    className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] uppercase ${
-                      row.ok
-                        ? "border border-[#14B8A6]/35 bg-[#14B8A6]/12 text-[#14B8A6]"
-                        : "border border-white/10 bg-white/[0.04] text-[#8E8E93]"
-                    }`}
+            <div className="grid gap-6 lg:grid-cols-2">
+              <div className="liquid-glass rounded-2xl p-6">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2 text-[#38BDF8]">
+                    <Activity className="h-4 w-4" />
+                    <h2 className="text-base font-semibold text-[#F5F5F7]">
+                      System &amp; Integration Status
+                    </h2>
+                  </div>
+                  <a
+                    href="/api/health"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 font-mono text-[11px] text-[#8E8E93] hover:text-[#38BDF8]"
                   >
-                    {row.ok ? "Active" : "Not Set"}
-                  </span>
+                    /api/health
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
                 </div>
-              ))}
+
+                <div className="mt-5 space-y-2.5">
+                  {capabilityRows.map((row) => (
+                    <div
+                      key={row.label}
+                      className="flex items-center justify-between rounded-xl border border-white/[0.06] bg-[#050507]/70 px-4 py-2.5"
+                    >
+                      <span className="text-xs text-[#F5F5F7]">{row.label}</span>
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] uppercase ${
+                          row.ok
+                            ? "border border-[#14B8A6]/35 bg-[#14B8A6]/12 text-[#14B8A6]"
+                            : "border border-white/10 bg-white/[0.04] text-[#8E8E93]"
+                        }`}
+                      >
+                        {row.ok ? "Active" : "Not Set"}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="mt-4 flex flex-wrap items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={handleTestEmail}
+                    disabled={testMailBusy}
+                    className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-[#38BDF8]/40 bg-[#38BDF8]/12 px-3.5 py-1.5 text-xs font-medium text-[#F5F5F7] transition hover:border-[#38BDF8] disabled:opacity-50"
+                  >
+                    {testMailBusy ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin text-[#38BDF8]" />
+                    ) : (
+                      <Mail className="h-3.5 w-3.5 text-[#38BDF8]" />
+                    )}
+                    Send Test Email
+                  </button>
+                  {testMailStatus && (
+                    <span className="text-xs text-[#8E8E93]">{testMailStatus}</span>
+                  )}
+                </div>
+              </div>
+
+              <div className="liquid-glass rounded-2xl p-6">
+                <div className="flex items-center gap-2 text-[#14B8A6]">
+                  <Server className="h-4 w-4" />
+                  <h2 className="text-base font-semibold text-[#F5F5F7]">
+                    Runtime &amp; Deployment Metadata
+                  </h2>
+                </div>
+                <div className="mt-4 grid grid-cols-2 gap-3">
+                  {[
+                    { label: "Environment", value: overview?.deployment?.env || "production" },
+                    { label: "Region", value: overview?.deployment?.region || "iad1" },
+                    {
+                      label: "Git Commit",
+                      value: `${overview?.deployment?.commitRef || "main"} @ ${
+                        overview?.deployment?.commitSha || "local"
+                      }`,
+                    },
+                    { label: "Node Runtime", value: overview?.deployment?.nodeVersion || "v22" },
+                  ].map((stat) => (
+                    <div
+                      key={stat.label}
+                      className="rounded-xl border border-white/[0.06] bg-[#050507]/70 px-3.5 py-2.5"
+                    >
+                      <p className="font-mono text-[10px] uppercase text-[#8E8E93]">
+                        {stat.label}
+                      </p>
+                      <p className="mt-0.5 truncate font-mono text-xs text-[#F5F5F7]">
+                        {stat.value}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+                {overview?.deployment?.commitMessage && (
+                  <p className="mt-3 truncate rounded-xl border border-white/[0.06] bg-[#050507]/70 px-3.5 py-2 font-mono text-[11px] text-[#8E8E93]">
+                    {overview.deployment.commitMessage}
+                  </p>
+                )}
+                {overview?.contactToEmail && (
+                  <p className="mt-2 font-mono text-[11px] text-[#8E8E93]">
+                    Enquiry target:{" "}
+                    <span className="text-[#F5F5F7]">{overview.contactToEmail}</span>
+                  </p>
+                )}
+              </div>
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={handleTestEmail}
-                disabled={testMailBusy}
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-[#38BDF8]/40 bg-[#38BDF8]/12 px-3.5 py-1.5 text-xs font-medium text-[#F5F5F7] transition hover:border-[#38BDF8] disabled:opacity-50"
-              >
-                {testMailBusy ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin text-[#38BDF8]" />
-                ) : (
-                  <Mail className="h-3.5 w-3.5 text-[#38BDF8]" />
+            {/* Live Route & Feed Probe + AI Tester */}
+            <div className="grid gap-6 lg:grid-cols-2">
+              <div className="liquid-glass rounded-2xl p-6">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-2 text-[#38BDF8]">
+                    <Radar className="h-4 w-4" />
+                    <h2 className="text-base font-semibold text-[#F5F5F7]">
+                      Live Route &amp; Feed Probe
+                    </h2>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleRunProbe}
+                    disabled={probeBusy}
+                    className="inline-flex min-h-9 items-center gap-2 rounded-xl border border-[#38BDF8]/45 bg-[#38BDF8]/15 px-3.5 py-1.5 text-xs font-medium text-[#F5F5F7] transition hover:border-[#38BDF8] disabled:opacity-50"
+                  >
+                    {probeBusy ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin text-[#38BDF8]" />
+                    ) : (
+                      <Radar className="h-3.5 w-3.5 text-[#38BDF8]" />
+                    )}
+                    {probeBusy ? "Probing..." : "Run Probe"}
+                  </button>
+                </div>
+
+                {probeResults.length > 0 && (
+                  <div className="mt-4 space-y-2">
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      {probeResults.map((item) => (
+                        <div
+                          key={item.path}
+                          className="flex items-center justify-between rounded-xl border border-white/[0.06] bg-[#050507]/70 px-3 py-2"
+                        >
+                          <span className="truncate font-mono text-[11px] text-[#F5F5F7]">
+                            {item.path}
+                          </span>
+                          <span
+                            className={`rounded-full px-2 py-0.5 font-mono text-[10px] ${
+                              item.ok
+                                ? "text-[#14B8A6]"
+                                : "text-red-400"
+                            }`}
+                          >
+                            {item.status || "ERR"} · {item.ms}ms
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                    {probeTimestamp && (
+                      <p className="font-mono text-[10px] text-[#8E8E93]">
+                        Last probed: {new Date(probeTimestamp).toLocaleString()}
+                      </p>
+                    )}
+                  </div>
                 )}
-                Send Test Email
-              </button>
-              {testMailStatus && (
-                <span className="text-xs text-[#8E8E93]">{testMailStatus}</span>
-              )}
+              </div>
+
+              <div className="liquid-glass rounded-2xl p-6">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2 text-[#38BDF8]">
+                    <Sparkles className="h-4 w-4" />
+                    <h2 className="text-base font-semibold text-[#F5F5F7]">
+                      Public AI Assistant Tester
+                    </h2>
+                  </div>
+                  {aiMode && (
+                    <span className="rounded-full border border-[#38BDF8]/30 bg-[#38BDF8]/10 px-2.5 py-0.5 font-mono text-[10px] uppercase text-[#38BDF8]">
+                      mode: {aiMode}
+                    </span>
+                  )}
+                </div>
+                <form onSubmit={handleTestAssistant} className="mt-4 flex gap-2">
+                  <input
+                    type="text"
+                    value={aiQuestion}
+                    onChange={(e) => setAiQuestion(e.target.value)}
+                    placeholder="Ask a test question..."
+                    className="flex-1 rounded-xl border border-white/10 bg-[#050507] px-3.5 py-2 text-xs text-[#F5F5F7] placeholder-[#8E8E93]/60 outline-none focus:border-[#38BDF8]/60"
+                  />
+                  <button
+                    type="submit"
+                    disabled={aiBusy}
+                    className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-[#38BDF8]/45 bg-[#38BDF8]/15 px-4 py-2 text-xs font-medium text-[#F5F5F7] transition hover:border-[#38BDF8] disabled:opacity-50"
+                  >
+                    {aiBusy ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin text-[#38BDF8]" />
+                    ) : (
+                      <Send className="h-3.5 w-3.5 text-[#38BDF8]" />
+                    )}
+                    Test
+                  </button>
+                </form>
+                {aiAnswer && (
+                  <p className="mt-3 rounded-xl border border-white/[0.06] bg-[#050507]/70 p-3 text-xs leading-relaxed text-[#8E8E93]">
+                    {aiAnswer}
+                  </p>
+                )}
+              </div>
             </div>
           </div>
+        )}
 
-          <div className="liquid-glass flex flex-col justify-between rounded-2xl p-6">
-            <div>
+        {/* CRM ENQUIRIES SECTION */}
+        {section === "crm" && (
+          <div className="liquid-glass rounded-2xl p-6">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.06] pb-4">
+              <div className="flex items-center gap-2 text-[#14B8A6]">
+                <Inbox className="h-4 w-4" />
+                <h2 className="text-base font-semibold text-[#F5F5F7]">
+                  Contact Enquiries CRM
+                </h2>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {caps?.supabaseConfigured && (
+                  <>
+                    <select
+                      value={statusFilter}
+                      onChange={(e) => setStatusFilter(e.target.value)}
+                      className="rounded-xl border border-white/10 bg-[#050507] px-3 py-1.5 text-xs text-[#F5F5F7] outline-none focus:border-[#38BDF8]/60"
+                    >
+                      <option value="ALL">All Statuses</option>
+                      {ENQUIRY_STATUSES.map((st) => (
+                        <option key={st} value={st}>
+                          {st}
+                        </option>
+                      ))}
+                    </select>
+                    <input
+                      type="search"
+                      value={enquiryFilter}
+                      onChange={(e) => setEnquiryFilter(e.target.value)}
+                      placeholder="Search name, email, ref..."
+                      className="w-full rounded-xl border border-white/10 bg-[#050507] px-3.5 py-1.5 text-xs text-[#F5F5F7] placeholder-[#8E8E93]/60 outline-none focus:border-[#38BDF8]/60 sm:w-56"
+                    />
+                  </>
+                )}
+                {Boolean(overview?.enquiries.length) && (
+                  <button
+                    type="button"
+                    onClick={handleExportCsv}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-[#F5F5F7] transition hover:border-[#38BDF8]/40"
+                  >
+                    <Download className="h-3.5 w-3.5 text-[#38BDF8]" />
+                    Export CSV
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {!caps?.supabaseConfigured ? (
+              <div className="mt-4 space-y-2 text-sm text-[#8E8E93]">
+                <p>
+                  Supabase schema (<code className="font-mono text-[#38BDF8]">contact_enquiries</code>,{" "}
+                  <code className="font-mono text-[#38BDF8]">website_settings</code>,{" "}
+                  <code className="font-mono text-[#38BDF8]">website_audit_logs</code>) is migrated on project{" "}
+                  <code className="font-mono text-[#F5F5F7]">hyvvalfwyicckoyraqrc</code>.
+                </p>
+                <p>
+                  Add <code className="font-mono text-[#38BDF8]">SUPABASE_SERVICE_ROLE_KEY</code> in Vercel (or link the Supabase integration to <code className="font-mono text-[#F5F5F7]">personal-webby</code>) to view and manage live enquiries here.
+                </p>
+              </div>
+            ) : overview?.enquiriesError ? (
+              <p className="mt-4 text-xs text-red-400">{overview.enquiriesError}</p>
+            ) : filteredEnquiries.length === 0 ? (
+              <p className="mt-4 text-sm text-[#8E8E93]">No enquiries match your filter.</p>
+            ) : (
+              <div className="mt-4 space-y-3">
+                {filteredEnquiries.map((item) => (
+                  <div
+                    key={item.id}
+                    className="rounded-xl border border-white/[0.06] bg-[#050507]/70 p-4"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-sm font-medium text-[#F5F5F7]">
+                          {item.name}
+                        </span>
+                        {item.reference_id && (
+                          <span className="font-mono text-[10px] text-[#8E8E93]">
+                            {item.reference_id}
+                          </span>
+                        )}
+                        <span className="rounded-full border border-[#38BDF8]/30 bg-[#38BDF8]/10 px-2.5 py-0.5 font-mono text-[10px] text-[#38BDF8]">
+                          {item.category}
+                        </span>
+                        {item.phone && (
+                          <span className="font-mono text-xs text-[#8E8E93]">
+                            {item.phone}
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <select
+                          value={item.status || "NEW"}
+                          disabled={savingId === item.id}
+                          onChange={(e) =>
+                            handleUpdateEnquiry(item.id, { status: e.target.value })
+                          }
+                          className="rounded-lg border border-white/10 bg-[#050507] px-2 py-1 font-mono text-[10px] text-[#F5F5F7]"
+                        >
+                          {ENQUIRY_STATUSES.map((st) => (
+                            <option key={st} value={st}>
+                              {st}
+                            </option>
+                          ))}
+                        </select>
+                        <a
+                          href={`mailto:${item.email}`}
+                          className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1 text-xs text-[#F5F5F7] hover:border-[#38BDF8]/40"
+                        >
+                          <Mail className="h-3 w-3 text-[#38BDF8]" />
+                          Reply
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteEnquiry(item.id)}
+                          aria-label={`Delete enquiry from ${item.name}`}
+                          className="inline-flex items-center rounded-lg border border-white/10 bg-white/[0.04] p-1.5 text-[#8E8E93] transition hover:border-red-400/40 hover:text-red-400"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                    <p className="mt-2 text-xs leading-relaxed text-[#8E8E93]">
+                      {item.message}
+                    </p>
+                    <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                      <input
+                        type="text"
+                        value={
+                          notesDraft[item.id] ?? item.internal_notes ?? ""
+                        }
+                        onChange={(e) =>
+                          setNotesDraft((prev) => ({
+                            ...prev,
+                            [item.id]: e.target.value,
+                          }))
+                        }
+                        placeholder="Add internal CRM note..."
+                        className="flex-1 rounded-lg border border-white/10 bg-[#050507] px-3 py-1.5 text-xs text-[#F5F5F7] placeholder-[#8E8E93]/50 outline-none focus:border-[#38BDF8]/50"
+                      />
+                      <button
+                        type="button"
+                        disabled={savingId === item.id}
+                        onClick={() =>
+                          handleUpdateEnquiry(item.id, {
+                            internal_notes:
+                              notesDraft[item.id] ?? item.internal_notes ?? "",
+                          })
+                        }
+                        className="rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs text-[#F5F5F7] hover:border-[#38BDF8]/40 disabled:opacity-50"
+                      >
+                        Save Note
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* CMS REGISTRY SECTION */}
+        {section === "cms" && (
+          <div className="liquid-glass rounded-2xl p-6">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.06] pb-4">
+              <h2 className="text-base font-semibold text-[#F5F5F7]">
+                Content &amp; Venture Registry
+              </h2>
+              <div className="flex flex-wrap gap-2">
+                {(["projects", "ventures", "insights", "ideas"] as const).map(
+                  (tab) => (
+                    <button
+                      key={tab}
+                      type="button"
+                      onClick={() => setRegistryTab(tab)}
+                      className={`rounded-lg px-3 py-1.5 font-mono text-[11px] uppercase transition ${
+                        registryTab === tab
+                          ? "border border-[#38BDF8]/40 bg-[#38BDF8]/15 text-[#F5F5F7]"
+                          : "border border-white/10 bg-white/[0.03] text-[#8E8E93] hover:text-[#F5F5F7]"
+                      }`}
+                    >
+                      {tab}
+                    </button>
+                  )
+                )}
+              </div>
+            </div>
+
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              {registryTab === "projects" &&
+                PROJECTS.map((p) => (
+                  <Link
+                    key={p.slug}
+                    href={`/projects/${p.slug}`}
+                    className="flex items-center justify-between rounded-xl border border-white/[0.06] bg-[#050507]/70 px-4 py-3 transition hover:border-[#38BDF8]/40"
+                  >
+                    <div className="min-w-0 pr-3">
+                      <p className="truncate text-sm font-medium text-[#F5F5F7]">
+                        {p.name}
+                      </p>
+                      <p className="truncate text-xs text-[#8E8E93]">
+                        {p.category} · {p.status}
+                      </p>
+                    </div>
+                    <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[#8E8E93]" />
+                  </Link>
+                ))}
+
+              {registryTab === "ventures" &&
+                VENTURES.map((v) => (
+                  <Link
+                    key={v.id}
+                    href="/ventures"
+                    className="flex items-center justify-between rounded-xl border border-white/[0.06] bg-[#050507]/70 px-4 py-3 transition hover:border-[#38BDF8]/40"
+                  >
+                    <div className="min-w-0 pr-3">
+                      <p className="truncate text-sm font-medium text-[#F5F5F7]">
+                        {v.name}
+                      </p>
+                      <p className="truncate text-xs text-[#8E8E93]">
+                        {v.sector} · {v.status}
+                      </p>
+                    </div>
+                    <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[#8E8E93]" />
+                  </Link>
+                ))}
+
+              {registryTab === "insights" &&
+                ARTICLES.map((a) => (
+                  <Link
+                    key={a.slug}
+                    href={`/insights/${a.slug}`}
+                    className="flex items-center justify-between rounded-xl border border-white/[0.06] bg-[#050507]/70 px-4 py-3 transition hover:border-[#38BDF8]/40"
+                  >
+                    <div className="min-w-0 pr-3">
+                      <p className="truncate text-sm font-medium text-[#F5F5F7]">
+                        {a.title}
+                      </p>
+                      <p className="truncate text-xs text-[#8E8E93]">
+                        {a.category} · {a.publishedAt}
+                      </p>
+                    </div>
+                    <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[#8E8E93]" />
+                  </Link>
+                ))}
+
+              {registryTab === "ideas" &&
+                IDEAS.map((idea) => (
+                  <Link
+                    key={idea.id}
+                    href="/ideas"
+                    className="flex items-center justify-between rounded-xl border border-white/[0.06] bg-[#050507]/70 px-4 py-3 transition hover:border-[#38BDF8]/40"
+                  >
+                    <div className="min-w-0 pr-3">
+                      <p className="truncate text-sm font-medium text-[#F5F5F7]">
+                        {idea.title}
+                      </p>
+                      <p className="truncate text-xs text-[#8E8E93]">
+                        {idea.category} · {idea.status}
+                      </p>
+                    </div>
+                    <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[#8E8E93]" />
+                  </Link>
+                ))}
+            </div>
+          </div>
+        )}
+
+        {/* SEO, MEDIA LINKS & SEARCH CONSOLE SECTION */}
+        {section === "seo-media" && (
+          <div className="space-y-6">
+            <div className="liquid-glass rounded-2xl p-6">
               <div className="flex items-center gap-2 text-[#38BDF8]">
                 <Globe className="h-4 w-4" />
                 <h2 className="text-base font-semibold text-[#F5F5F7]">
-                  Search &amp; IndexNow Control
+                  Search Console &amp; IndexNow Control
                 </h2>
               </div>
-              <p className="mt-2 text-xs leading-relaxed text-[#8E8E93]">
-                Notify Bing, Yandex, and IndexNow partners immediately after publishing new content or updates.
+              <p className="mt-2 text-xs text-[#8E8E93]">
+                Verified SEO feeds, Google Search Console links, and instant IndexNow submission.
               </p>
 
               <div className="mt-4 flex flex-wrap gap-2">
                 {[
+                  { label: "GSC Overview", href: "https://search.google.com/search-console" },
+                  { label: "GSC Sitemaps", href: "https://search.google.com/search-console/sitemaps" },
                   { label: "sitemap.xml", href: "/sitemap.xml" },
                   { label: "rss.xml", href: "/rss.xml" },
                   { label: "robots.txt", href: "/robots.txt" },
                   { label: "llms.txt", href: "/llms.txt" },
-                  { label: "vCard (.vcf)", href: "/api/vcard" },
+                  { label: "Media Hub", href: "/media" },
+                  { label: "Creator Studio", href: "/creator" },
                 ].map((link) => (
                   <a
-                    key={link.href}
+                    key={link.label}
                     href={link.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1 font-mono text-[11px] text-[#8E8E93] transition hover:border-[#38BDF8]/40 hover:text-[#F5F5F7]"
+                    className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-1.5 font-mono text-[11px] text-[#8E8E93] transition hover:border-[#38BDF8]/40 hover:text-[#F5F5F7]"
                   >
                     {link.label}
                     <ExternalLink className="h-3 w-3" />
                   </a>
                 ))}
               </div>
-            </div>
 
-            <div className="mt-5 space-y-3">
-              <div className="flex flex-col gap-2 sm:flex-row">
+              <div className="mt-5 flex flex-col gap-2 sm:flex-row">
                 <input
                   type="url"
                   value={customUrl}
@@ -635,414 +1172,138 @@ export default function AdminPage() {
                   {customUrl.trim() ? "Ping URL" : "Ping Core Pages"}
                 </button>
               </div>
-
               {indexNowStatus && (
-                <div className="flex items-center gap-2 rounded-xl border border-[#14B8A6]/35 bg-[#14B8A6]/10 px-3.5 py-2 text-xs text-[#14B8A6]">
+                <div className="mt-3 flex items-center gap-2 rounded-xl border border-[#14B8A6]/35 bg-[#14B8A6]/10 px-3.5 py-2 text-xs text-[#14B8A6]">
                   <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
                   <span>{indexNowStatus}</span>
                 </div>
               )}
             </div>
-          </div>
-        </div>
 
-        {/* Live Endpoint & Feed Probe */}
-        <div className="liquid-glass rounded-2xl p-6">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-2 text-[#38BDF8]">
-                <Radar className="h-4 w-4" />
-                <h2 className="text-base font-semibold text-[#F5F5F7]">
-                  Live Route &amp; Feed Probe
-                </h2>
-              </div>
-              <p className="mt-1 text-xs text-[#8E8E93]">
-                Test HTTP status and latency across core pages, sitemaps, feeds, and API endpoints.
-              </p>
-            </div>
-
-            <button
-              type="button"
-              onClick={handleRunProbe}
-              disabled={probeBusy}
-              className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#38BDF8]/45 bg-[#38BDF8]/15 px-4 py-2 text-xs font-medium text-[#F5F5F7] transition hover:border-[#38BDF8] disabled:opacity-50"
-            >
-              {probeBusy ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#38BDF8]" />
-              ) : (
-                <Radar className="h-3.5 w-3.5 text-[#38BDF8]" />
-              )}
-              {probeBusy ? "Probing..." : "Run Full Probe"}
-            </button>
-          </div>
-
-          {probeResults.length > 0 && (
-            <div className="mt-5 space-y-3">
-              <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-                {probeResults.map((item) => (
-                  <div
-                    key={item.path}
-                    className="flex items-center justify-between rounded-xl border border-white/[0.06] bg-[#050507]/70 px-3.5 py-2.5"
+            <div className="liquid-glass rounded-2xl p-6">
+              <h2 className="text-base font-semibold text-[#F5F5F7]">
+                Verified Media &amp; Social Profiles (Indexed in JSON-LD `sameAs`)
+              </h2>
+              <div className="mt-4 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                {[
+                  { key: "email", label: "Official Email", value: SITE_LINKS.email },
+                  { key: "vcard", label: "vCard URL", value: `${activeOrigin}/api/vcard` },
+                  { key: "linkedin", label: "LinkedIn", value: SITE_LINKS.socials.linkedin },
+                  { key: "instagram", label: "Instagram", value: SITE_LINKS.socials.instagram },
+                  { key: "youtube", label: "YouTube (@thomudidnot)", value: SITE_LINKS.socials.youtube },
+                  { key: "github", label: "GitHub", value: "https://github.com/gptthomu-cmd" },
+                  { key: "x", label: "X (@thomudidnot)", value: "https://x.com/thomudidnot" },
+                  { key: "facebook", label: "Facebook", value: SITE_LINKS.socials.facebook },
+                ].map((item) => (
+                  <button
+                    key={item.key}
+                    type="button"
+                    onClick={() => handleCopy(item.key, item.value)}
+                    className="flex items-center justify-between rounded-xl border border-white/[0.06] bg-[#050507]/70 px-3.5 py-2.5 text-left transition hover:border-[#38BDF8]/40"
                   >
-                    <span className="truncate font-mono text-xs text-[#F5F5F7]">
-                      {item.path}
-                    </span>
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono text-[10px] text-[#8E8E93]">
-                        {item.ms}ms
-                      </span>
-                      <span
-                        className={`rounded-full px-2 py-0.5 font-mono text-[10px] ${
-                          item.ok
-                            ? "border border-[#14B8A6]/35 bg-[#14B8A6]/12 text-[#14B8A6]"
-                            : "border border-red-500/35 bg-red-500/12 text-red-400"
-                        }`}
-                      >
-                        {item.status || "ERR"}
-                      </span>
+                    <div className="min-w-0 pr-2">
+                      <p className="font-mono text-[10px] uppercase text-[#8E8E93]">
+                        {item.label}
+                      </p>
+                      <p className="truncate text-xs text-[#F5F5F7]">{item.value}</p>
                     </div>
-                  </div>
+                    {copiedKey === item.key ? (
+                      <Check className="h-3.5 w-3.5 shrink-0 text-[#14B8A6]" />
+                    ) : (
+                      <Copy className="h-3.5 w-3.5 shrink-0 text-[#8E8E93]" />
+                    )}
+                  </button>
                 ))}
               </div>
-              {probeTimestamp && (
-                <p className="font-mono text-[11px] text-[#8E8E93]">
-                  Last probed: {new Date(probeTimestamp).toLocaleString()}
-                </p>
-              )}
-            </div>
-          )}
-        </div>
-
-        {/* Content & Venture Registry Explorer */}
-        <div className="liquid-glass rounded-2xl p-6">
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.06] pb-4">
-            <h2 className="text-base font-semibold text-[#F5F5F7]">
-              Content &amp; Venture Registry
-            </h2>
-            <div className="flex flex-wrap gap-2">
-              {(["projects", "ventures", "insights", "ideas"] as const).map(
-                (tab) => (
-                  <button
-                    key={tab}
-                    type="button"
-                    onClick={() => setRegistryTab(tab)}
-                    className={`rounded-lg px-3 py-1.5 font-mono text-[11px] uppercase transition ${
-                      registryTab === tab
-                        ? "border border-[#38BDF8]/40 bg-[#38BDF8]/15 text-[#F5F5F7]"
-                        : "border border-white/10 bg-white/[0.03] text-[#8E8E93] hover:text-[#F5F5F7]"
-                    }`}
-                  >
-                    {tab}
-                  </button>
-                )
-              )}
             </div>
           </div>
+        )}
 
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            {registryTab === "projects" &&
-              PROJECTS.map((p) => (
-                <Link
-                  key={p.slug}
-                  href={`/projects/${p.slug}`}
-                  className="flex items-center justify-between rounded-xl border border-white/[0.06] bg-[#050507]/70 px-4 py-3 transition hover:border-[#38BDF8]/40"
-                >
-                  <div className="min-w-0 pr-3">
-                    <p className="truncate text-sm font-medium text-[#F5F5F7]">
-                      {p.name}
-                    </p>
-                    <p className="truncate text-xs text-[#8E8E93]">
-                      {p.category} · {p.status}
-                    </p>
-                  </div>
-                  <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[#8E8E93]" />
-                </Link>
-              ))}
-
-            {registryTab === "ventures" &&
-              VENTURES.map((v) => (
-                <Link
-                  key={v.id}
-                  href="/ventures"
-                  className="flex items-center justify-between rounded-xl border border-white/[0.06] bg-[#050507]/70 px-4 py-3 transition hover:border-[#38BDF8]/40"
-                >
-                  <div className="min-w-0 pr-3">
-                    <p className="truncate text-sm font-medium text-[#F5F5F7]">
-                      {v.name}
-                    </p>
-                    <p className="truncate text-xs text-[#8E8E93]">
-                      {v.sector} · {v.status}
-                    </p>
-                  </div>
-                  <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[#8E8E93]" />
-                </Link>
-              ))}
-
-            {registryTab === "insights" &&
-              ARTICLES.map((a) => (
-                <Link
-                  key={a.slug}
-                  href={`/insights/${a.slug}`}
-                  className="flex items-center justify-between rounded-xl border border-white/[0.06] bg-[#050507]/70 px-4 py-3 transition hover:border-[#38BDF8]/40"
-                >
-                  <div className="min-w-0 pr-3">
-                    <p className="truncate text-sm font-medium text-[#F5F5F7]">
-                      {a.title}
-                    </p>
-                    <p className="truncate text-xs text-[#8E8E93]">
-                      {a.category} · {a.publishedAt}
-                    </p>
-                  </div>
-                  <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[#8E8E93]" />
-                </Link>
-              ))}
-
-            {registryTab === "ideas" &&
-              IDEAS.map((idea) => (
-                <Link
-                  key={idea.id}
-                  href="/ideas"
-                  className="flex items-center justify-between rounded-xl border border-white/[0.06] bg-[#050507]/70 px-4 py-3 transition hover:border-[#38BDF8]/40"
-                >
-                  <div className="min-w-0 pr-3">
-                    <p className="truncate text-sm font-medium text-[#F5F5F7]">
-                      {idea.title}
-                    </p>
-                    <p className="truncate text-xs text-[#8E8E93]">
-                      {idea.category} · {idea.status}
-                    </p>
-                  </div>
-                  <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[#8E8E93]" />
-                </Link>
-              ))}
-          </div>
-        </div>
-
-        {/* Quick Copy Identity & Links Kit */}
-        <div className="liquid-glass rounded-2xl p-6">
-          <h2 className="text-base font-semibold text-[#F5F5F7]">
-            Quick Copy Identity &amp; Endpoints
-          </h2>
-          <div className="mt-4 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-            {[
-              { key: "email", label: "Official Email", value: SITE_LINKS.email },
-              { key: "origin", label: "Active Origin", value: activeOrigin },
-              { key: "vcard", label: "vCard URL", value: `${activeOrigin}/api/vcard` },
-              { key: "linkedin", label: "LinkedIn", value: SITE_LINKS.socials.linkedin },
-              { key: "github", label: "GitHub", value: "https://github.com/gptthomu-cmd" },
-              { key: "x", label: "X (Twitter)", value: "https://x.com/thomudidnot" },
-            ].map((item) => (
-              <button
-                key={item.key}
-                type="button"
-                onClick={() => handleCopy(item.key, item.value)}
-                className="flex items-center justify-between rounded-xl border border-white/[0.06] bg-[#050507]/70 px-3.5 py-2.5 text-left transition hover:border-[#38BDF8]/40"
-              >
-                <div className="min-w-0 pr-2">
-                  <p className="font-mono text-[10px] uppercase text-[#8E8E93]">
-                    {item.label}
-                  </p>
-                  <p className="truncate text-xs text-[#F5F5F7]">{item.value}</p>
-                </div>
-                {copiedKey === item.key ? (
-                  <Check className="h-3.5 w-3.5 shrink-0 text-[#14B8A6]" />
-                ) : (
-                  <Copy className="h-3.5 w-3.5 shrink-0 text-[#8E8E93]" />
-                )}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Deployment Runtime + AI Assistant Diagnostics */}
-        <div className="grid gap-6 lg:grid-cols-2">
-          <div className="liquid-glass rounded-2xl p-6">
-            <div className="flex items-center gap-2 text-[#14B8A6]">
-              <Server className="h-4 w-4" />
-              <h2 className="text-base font-semibold text-[#F5F5F7]">
-                Runtime &amp; Deployment Metadata
-              </h2>
-            </div>
-            <div className="mt-4 grid grid-cols-2 gap-3">
-              {[
-                { label: "Environment", value: overview?.deployment?.env || "production" },
-                { label: "Region", value: overview?.deployment?.region || "iad1" },
-                {
-                  label: "Git Commit",
-                  value: `${overview?.deployment?.commitRef || "main"} @ ${
-                    overview?.deployment?.commitSha || "local"
-                  }`,
-                },
-                { label: "Node Runtime", value: overview?.deployment?.nodeVersion || "v22" },
-              ].map((stat) => (
-                <div
-                  key={stat.label}
-                  className="rounded-xl border border-white/[0.06] bg-[#050507]/70 px-3.5 py-2.5"
-                >
-                  <p className="font-mono text-[10px] uppercase text-[#8E8E93]">
-                    {stat.label}
-                  </p>
-                  <p className="mt-0.5 truncate font-mono text-xs text-[#F5F5F7]">
-                    {stat.value}
-                  </p>
-                </div>
-              ))}
-            </div>
-            {overview?.deployment?.commitMessage && (
-              <p className="mt-3 truncate rounded-xl border border-white/[0.06] bg-[#050507]/70 px-3.5 py-2 font-mono text-[11px] text-[#8E8E93]">
-                {overview.deployment.commitMessage}
-              </p>
-            )}
-            {overview?.contactToEmail && (
-              <p className="mt-2 font-mono text-[11px] text-[#8E8E93]">
-                Enquiry route target:{" "}
-                <span className="text-[#F5F5F7]">{overview.contactToEmail}</span>
-              </p>
-            )}
-          </div>
-
-          <div className="liquid-glass rounded-2xl p-6">
-            <div className="flex items-center justify-between">
+        {/* SECURITY, FEATURE FLAGS & AUDIT LOGS SECTION */}
+        {section === "security" && (
+          <div className="grid gap-6 lg:grid-cols-2">
+            <div className="liquid-glass rounded-2xl p-6">
               <div className="flex items-center gap-2 text-[#38BDF8]">
-                <Sparkles className="h-4 w-4" />
+                <Sliders className="h-4 w-4" />
                 <h2 className="text-base font-semibold text-[#F5F5F7]">
-                  Public AI Assistant Tester
+                  Feature Flags (Supabase `website_settings`)
                 </h2>
               </div>
-              {aiMode && (
-                <span className="rounded-full border border-[#38BDF8]/30 bg-[#38BDF8]/10 px-2.5 py-0.5 font-mono text-[10px] uppercase text-[#38BDF8]">
-                  mode: {aiMode}
-                </span>
-              )}
-            </div>
-            <form onSubmit={handleTestAssistant} className="mt-4 flex gap-2">
-              <input
-                type="text"
-                value={aiQuestion}
-                onChange={(e) => setAiQuestion(e.target.value)}
-                placeholder="Ask a test question..."
-                className="flex-1 rounded-xl border border-white/10 bg-[#050507] px-3.5 py-2 text-xs text-[#F5F5F7] placeholder-[#8E8E93]/60 outline-none focus:border-[#38BDF8]/60"
-              />
-              <button
-                type="submit"
-                disabled={aiBusy}
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-[#38BDF8]/45 bg-[#38BDF8]/15 px-4 py-2 text-xs font-medium text-[#F5F5F7] transition hover:border-[#38BDF8] disabled:opacity-50"
-              >
-                {aiBusy ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin text-[#38BDF8]" />
-                ) : (
-                  <Send className="h-3.5 w-3.5 text-[#38BDF8]" />
-                )}
-                Test
-              </button>
-            </form>
-            {aiAnswer && (
-              <p className="mt-3 rounded-xl border border-white/[0.06] bg-[#050507]/70 p-3 text-xs leading-relaxed text-[#8E8E93]">
-                {aiAnswer}
-              </p>
-            )}
-          </div>
-        </div>
-
-        {/* Contact Enquiries Inbox */}
-        <div className="liquid-glass rounded-2xl p-6">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-2 text-[#14B8A6]">
-              <Inbox className="h-4 w-4" />
-              <h2 className="text-base font-semibold text-[#F5F5F7]">
-                Contact Enquiries Inbox
-              </h2>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              {caps?.supabaseConfigured && (
-                <input
-                  type="search"
-                  value={enquiryFilter}
-                  onChange={(e) => setEnquiryFilter(e.target.value)}
-                  placeholder="Filter enquiries..."
-                  className="w-full rounded-xl border border-white/10 bg-[#050507] px-3.5 py-1.5 text-xs text-[#F5F5F7] placeholder-[#8E8E93]/60 outline-none focus:border-[#38BDF8]/60 sm:w-56"
-                />
-              )}
-              {Boolean(overview?.enquiries.length) && (
+              <div className="mt-4 space-y-3">
+                {[
+                  { key: "enableAssistant", label: "Public AI Assistant (/api/assistant)" },
+                  { key: "enableLabPreviews", label: "THOMU Lab Experimental Previews" },
+                  { key: "enableBilingualToggle", label: "EN / മലയാളം Language Toggle" },
+                ].map((flag) => (
+                  <label
+                    key={flag.key}
+                    className="flex cursor-pointer items-center justify-between rounded-xl border border-white/[0.06] bg-[#050507]/70 px-4 py-3 text-xs text-[#F5F5F7]"
+                  >
+                    <span>{flag.label}</span>
+                    <input
+                      type="checkbox"
+                      checked={Boolean(featureFlags[flag.key])}
+                      onChange={(e) =>
+                        setFeatureFlags((prev) => ({
+                          ...prev,
+                          [flag.key]: e.target.checked,
+                        }))
+                      }
+                      className="h-4 w-4 accent-[#38BDF8]"
+                    />
+                  </label>
+                ))}
+              </div>
+              <div className="mt-4 flex items-center gap-3">
                 <button
                   type="button"
-                  onClick={handleExportCsv}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-[#F5F5F7] transition hover:border-[#38BDF8]/40"
+                  onClick={handleSaveFlags}
+                  className="rounded-xl border border-[#38BDF8]/45 bg-[#38BDF8]/15 px-4 py-2 text-xs font-medium text-[#F5F5F7] transition hover:border-[#38BDF8]"
                 >
-                  <Download className="h-3.5 w-3.5 text-[#38BDF8]" />
-                  Export CSV
+                  Save Flags
                 </button>
+                {settingsSaved && (
+                  <span className="text-xs text-[#8E8E93]">{settingsSaved}</span>
+                )}
+              </div>
+            </div>
+
+            <div className="liquid-glass rounded-2xl p-6">
+              <div className="flex items-center gap-2 text-[#14B8A6]">
+                <Shield className="h-4 w-4" />
+                <h2 className="text-base font-semibold text-[#F5F5F7]">
+                  Append-Only Audit Log (`website_audit_logs`)
+                </h2>
+              </div>
+              {!caps?.supabaseConfigured ? (
+                <p className="mt-4 text-xs text-[#8E8E93]">
+                  Connect <code className="font-mono text-[#38BDF8]">SUPABASE_SERVICE_ROLE_KEY</code> in Vercel to view persistent admin audit records.
+                </p>
+              ) : !overview?.auditLogs?.length ? (
+                <p className="mt-4 text-xs text-[#8E8E93]">
+                  No audit events recorded yet.
+                </p>
+              ) : (
+                <div className="mt-4 space-y-2">
+                  {overview.auditLogs.map((log) => (
+                    <div
+                      key={log.id}
+                      className="flex items-center justify-between rounded-xl border border-white/[0.06] bg-[#050507]/70 px-3.5 py-2 text-xs"
+                    >
+                      <div className="min-w-0 pr-2">
+                        <span className="font-mono text-[#38BDF8]">{log.action}</span>{" "}
+                        <span className="text-[#8E8E93]">→ {log.target}</span>
+                      </div>
+                      <span className="shrink-0 font-mono text-[10px] text-[#8E8E93]">
+                        {new Date(log.created_at).toLocaleTimeString()}
+                      </span>
+                    </div>
+                  ))}
+                </div>
               )}
             </div>
           </div>
-
-          {!caps?.supabaseConfigured ? (
-            <p className="mt-4 text-sm text-[#8E8E93]">
-              Supabase lead backup is not configured yet. Add{" "}
-              <code className="font-mono text-[#38BDF8]">NEXT_PUBLIC_SUPABASE_URL</code>{" "}
-              and{" "}
-              <code className="font-mono text-[#38BDF8]">SUPABASE_SERVICE_ROLE_KEY</code>{" "}
-              to store and view incoming contact form enquiries here.
-            </p>
-          ) : overview?.enquiriesError ? (
-            <p className="mt-4 text-xs text-red-400">
-              {overview.enquiriesError}
-            </p>
-          ) : filteredEnquiries.length === 0 ? (
-            <p className="mt-4 text-sm text-[#8E8E93]">
-              No enquiries found.
-            </p>
-          ) : (
-            <div className="mt-4 space-y-3">
-              {filteredEnquiries.map((item) => (
-                <div
-                  key={item.id}
-                  className="rounded-xl border border-white/[0.06] bg-[#050507]/70 p-4"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-medium text-[#F5F5F7]">
-                        {item.name}
-                      </span>
-                      <span className="rounded-full border border-[#38BDF8]/30 bg-[#38BDF8]/10 px-2.5 py-0.5 font-mono text-[10px] text-[#38BDF8]">
-                        {item.category}
-                      </span>
-                      {item.phone && (
-                        <span className="font-mono text-xs text-[#8E8E93]">
-                          {item.phone}
-                        </span>
-                      )}
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono text-[11px] text-[#8E8E93]">
-                        {new Date(item.created_at).toLocaleString()}
-                      </span>
-                      <a
-                        href={`mailto:${item.email}`}
-                        className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1 text-xs text-[#F5F5F7] hover:border-[#38BDF8]/40"
-                      >
-                        <Mail className="h-3 w-3 text-[#38BDF8]" />
-                        Reply
-                      </a>
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteEnquiry(item.id)}
-                        aria-label={`Delete enquiry from ${item.name}`}
-                        className="inline-flex items-center rounded-lg border border-white/10 bg-white/[0.04] p-1.5 text-[#8E8E93] transition hover:border-red-400/40 hover:text-red-400"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                  <p className="mt-2 text-xs leading-relaxed text-[#8E8E93]">
-                    {item.message}
-                  </p>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
+        )}
       </div>
     </div>
   );
