@@ -52,6 +52,8 @@ export async function POST(request: NextRequest) {
     }
 
     // 1. Optional Supabase Lead Backup (server-side service role only)
+    const referenceId = `THOMU-${Date.now().toString(36).toUpperCase().slice(-6)}`;
+    let savedToDatabase = false;
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
     const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
     if (supabaseUrl && supabaseServiceKey) {
@@ -59,13 +61,14 @@ export async function POST(request: NextRequest) {
         const supabase = createClient(supabaseUrl, supabaseServiceKey, {
           auth: { persistSession: false },
         });
-        await supabase.from("contact_enquiries").insert({
+        const { error: dbErr } = await supabase.from("contact_enquiries").insert({
           name,
           email,
           phone: phone || null,
           category,
           message,
         });
+        if (!dbErr) savedToDatabase = true;
       } catch {
         // Non-blocking backup log
       }
@@ -79,21 +82,27 @@ export async function POST(request: NextRequest) {
     const safeMessage = escapeHtml(message).replace(/\n/g, "<br />");
 
     const htmlBody = `
-      <div style="font-family: sans-serif; background: #050507; color: #F5F5F7; padding: 24px; border-radius: 12px;">
-        <h2 style="margin: 0 0 12px; color: #38BDF8;">New Enquiry — georgesthomas.in</h2>
-        <p style="margin: 4px 0;"><strong>Name:</strong> ${safeName}</p>
-        <p style="margin: 4px 0;"><strong>Email:</strong> ${safeEmail}</p>
-        <p style="margin: 4px 0;"><strong>Phone:</strong> ${safePhone}</p>
-        <p style="margin: 4px 0;"><strong>Enquiry Type:</strong> ${safeCategory}</p>
-        <hr style="border: 0; border-top: 1px solid #26313D; margin: 16px 0;" />
-        <p style="line-height: 1.6;">${safeMessage}</p>
+      <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #050507; color: #F5F5F7; padding: 28px; border-radius: 14px; border: 1px solid #1E293B;">
+        <p style="margin: 0 0 6px; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #38BDF8;">New Enquiry · ${referenceId}</p>
+        <h2 style="margin: 0 0 16px; font-size: 20px; color: #F5F5F7;">georgesthomas.in</h2>
+        <table style="width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 18px;">
+          <tr><td style="padding: 6px 0; color: #94A3B8; width: 120px;">Name</td><td style="padding: 6px 0; color: #F5F5F7;">${safeName}</td></tr>
+          <tr><td style="padding: 6px 0; color: #94A3B8;">Email</td><td style="padding: 6px 0;"><a href="mailto:${safeEmail}" style="color: #38BDF8;">${safeEmail}</a></td></tr>
+          <tr><td style="padding: 6px 0; color: #94A3B8;">Phone</td><td style="padding: 6px 0; color: #F5F5F7;">${safePhone}</td></tr>
+          <tr><td style="padding: 6px 0; color: #94A3B8;">Category</td><td style="padding: 6px 0; color: #F5F5F7;">${safeCategory}</td></tr>
+        </table>
+        <div style="border-top: 1px solid #1E293B; padding-top: 16px; line-height: 1.65; font-size: 14px; color: #E2E8F0;">${safeMessage}</div>
+        <div style="margin-top: 20px;">
+          <a href="mailto:${safeEmail}?subject=${encodeURIComponent(`Re: ${category} — George S. Thomas`)}" style="display: inline-block; padding: 10px 16px; background: #0EA5E9; color: #050507; font-weight: 600; font-size: 13px; border-radius: 8px; text-decoration: none;">Reply to ${safeName}</a>
+        </div>
       </div>
     `;
 
     const toEmail =
       process.env.CONTACT_TO_EMAIL || "thomuthomus@gmail.com";
-    const subjectLine = `[georgesthomas.in] ${category} — ${name}`;
+    const subjectLine = `[georgesthomas.in] ${category} — ${name} (${referenceId})`;
     const autoReplyEnabled = process.env.CONTACT_AUTO_REPLY === "true";
+    let deliveredVia: "resend" | "smtp" | "none" = "none";
 
     // 3. Primary Delivery: Resend SDK
     const resendKey = process.env.RESEND_API_KEY;
@@ -113,13 +122,14 @@ export async function POST(request: NextRequest) {
           { status: 502 }
         );
       }
+      deliveredVia = "resend";
 
       if (autoReplyEnabled) {
         await resend.emails.send({
           from: "George S. Thomas <onboarding@resend.dev>",
           to: [email],
-          subject: "Enquiry Received — George S. Thomas",
-          html: `<p>Hi ${safeName},</p><p>Thank you for reaching out regarding <strong>${safeCategory}</strong>. Your message has been received and I will respond shortly.</p><p>— George S. Thomas</p>`,
+          subject: `Enquiry Received (${referenceId}) — George S. Thomas`,
+          html: `<div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #050507; color: #F5F5F7; padding: 24px; border-radius: 12px;"><p>Hi ${safeName},</p><p>Thank you for reaching out regarding <strong>${safeCategory}</strong>. Your message has been logged under reference <strong>${referenceId}</strong> and I will respond shortly.</p><p style="color: #94A3B8;">— George S. Thomas (THOMU)</p></div>`,
         });
       }
     } else if (process.env.SMTP_USER && process.env.SMTP_PASS) {
@@ -141,19 +151,23 @@ export async function POST(request: NextRequest) {
         subject: subjectLine,
         html: htmlBody,
       });
+      deliveredVia = "smtp";
 
       if (autoReplyEnabled) {
         await transporter.sendMail({
           from: `"George S. Thomas" <${process.env.SMTP_USER}>`,
           to: email,
-          subject: "Enquiry Received — George S. Thomas",
-          html: `<p>Hi ${safeName},</p><p>Thank you for reaching out regarding <strong>${safeCategory}</strong>. Your message has been received and I will respond shortly.</p><p>— George S. Thomas</p>`,
+          subject: `Enquiry Received (${referenceId}) — George S. Thomas`,
+          html: `<div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #050507; color: #F5F5F7; padding: 24px; border-radius: 12px;"><p>Hi ${safeName},</p><p>Thank you for reaching out regarding <strong>${safeCategory}</strong>. Your message has been logged under reference <strong>${referenceId}</strong> and I will respond shortly.</p><p style="color: #94A3B8;">— George S. Thomas (THOMU)</p></div>`,
         });
       }
     }
 
     return NextResponse.json({
       ok: true,
+      referenceId,
+      deliveredVia,
+      savedToDatabase,
       message: "Enquiry received. Thank you for reaching out.",
     });
   } catch {

@@ -6,6 +6,7 @@ import { ArrowUpRight, Check, Copy, Loader2, MapPin, Send } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { SITE_LINKS } from "@/data/site-content";
 import { GlassCard } from "@/components/ui/GlassCard";
+import { AvailabilityBadge } from "@/components/ui/AvailabilityBadge";
 import { ChapterHeader, FadeInSection } from "@/components/ui/MotionPrimitives";
 
 export function ContactFooter() {
@@ -63,7 +64,12 @@ export function ContactFooter() {
         return;
       }
 
-      setFeedback({ type: "ok", text: t.contact.form.successMessage });
+      setFeedback({
+        type: "ok",
+        text: res.referenceId
+          ? `${t.contact.form.successMessage} (${res.referenceId})`
+          : t.contact.form.successMessage,
+      });
       setName("");
       setEmail("");
       setPhone("");
@@ -96,6 +102,7 @@ export function ContactFooter() {
         <div className="mt-10 grid gap-6 lg:grid-cols-12">
           {/* Left Column: Direct Email + Copy Toast, Location, Socials */}
           <FadeInSection className="min-w-0 space-y-4 lg:col-span-5">
+            <AvailabilityBadge />
             <GlassCard interactive={false} className="p-6">
               <p className="font-mono text-[11px] uppercase tracking-wider text-[#52525B]">
                 {t.contact.emailLabel}

@@ -100,6 +100,8 @@ export default function AdminPage() {
   const [aiAnswer, setAiAnswer] = useState("");
   const [aiMode, setAiMode] = useState("");
   const [aiBusy, setAiBusy] = useState(false);
+  const [testMailBusy, setTestMailBusy] = useState(false);
+  const [testMailStatus, setTestMailStatus] = useState("");
 
   const loadOverview = useCallback(async () => {
     setOverviewLoading(true);
@@ -273,6 +275,24 @@ export default function AdminPage() {
       setAiMode("error");
     } finally {
       setAiBusy(false);
+    }
+  };
+
+  const handleTestEmail = async () => {
+    setTestMailBusy(true);
+    setTestMailStatus("");
+    try {
+      const res = await fetch("/api/admin/test-email", { method: "POST" });
+      const data = await res.json();
+      if (res.ok && data.ok) {
+        setTestMailStatus(`Test email sent via ${data.driver} to ${data.to}.`);
+      } else {
+        setTestMailStatus(data.error || "Unable to send test email.");
+      }
+    } catch {
+      setTestMailStatus("Network error while testing email delivery.");
+    } finally {
+      setTestMailBusy(false);
     }
   };
 
@@ -532,6 +552,25 @@ export default function AdminPage() {
                   </span>
                 </div>
               ))}
+            </div>
+
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={handleTestEmail}
+                disabled={testMailBusy}
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-[#38BDF8]/40 bg-[#38BDF8]/12 px-3.5 py-1.5 text-xs font-medium text-[#F5F5F7] transition hover:border-[#38BDF8] disabled:opacity-50"
+              >
+                {testMailBusy ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin text-[#38BDF8]" />
+                ) : (
+                  <Mail className="h-3.5 w-3.5 text-[#38BDF8]" />
+                )}
+                Send Test Email
+              </button>
+              {testMailStatus && (
+                <span className="text-xs text-[#8E8E93]">{testMailStatus}</span>
+              )}
             </div>
           </div>
 

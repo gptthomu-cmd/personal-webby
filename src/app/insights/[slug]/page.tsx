@@ -6,6 +6,7 @@ import { ARTICLES, getArticleBySlug } from "@/data/insights";
 import { SITE_CONFIG } from "@/data/site";
 import { Badge } from "@/components/ui/Badge";
 import { ShareButton } from "@/components/ui/ShareButton";
+import { ReadingProgress } from "@/components/ui/ReadingProgress";
 
 interface ArticlePageProps {
   params: Promise<{ slug: string }>;
@@ -66,7 +67,9 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
   };
 
   return (
-    <article className="bg-[#0D0F12] py-16 sm:py-24">
+    <article className="bg-[#050507]">
+      <ReadingProgress />
+      <div className="py-16 sm:py-24">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -143,6 +146,7 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
             </div>
           </div>
         )}
+      </div>
       </div>
     </article>
   );

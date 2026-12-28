@@ -9,6 +9,7 @@ import { SmoothScroll } from "@/components/layout/SmoothScroll";
 import { Navbar } from "@/components/layout/Navbar";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { BackToTop } from "@/components/ui/BackToTop";
 import { getSiteUrl } from "@/lib/site-url";
 
 const geistSans = Geist({
@@ -132,6 +133,7 @@ export default function RootLayout({
               <Navbar />
               <main className="flex-1">{children}</main>
               <SiteFooter />
+              <BackToTop />
             </div>
           </SmoothScroll>
         </LanguageProvider>

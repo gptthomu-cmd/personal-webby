@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, Loader2, Send } from "lucide-react";
+import { CheckCircle2, Loader2, Mail, Send } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { SITE_LINKS } from "@/data/site-content";
+import { AvailabilityBadge } from "@/components/ui/AvailabilityBadge";
 
 const INQUIRY_TYPES = [
   "Business Enquiry",
@@ -24,6 +26,7 @@ export function ContactForm() {
   const [website, setWebsite] = useState(""); // honeypot
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [feedback, setFeedback] = useState("");
+  const [mailtoFallback, setMailtoFallback] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -63,7 +66,15 @@ export function ContactForm() {
       }
 
       setStatus("success");
-      setFeedback(data.message || "Message sent successfully.");
+      const refSuffix = data.referenceId ? ` (Ref: ${data.referenceId})` : "";
+      setFeedback(`${data.message || "Message sent successfully."}${refSuffix}`);
+      if (data.deliveredVia === "none") {
+        const sub = encodeURIComponent(`[georgesthomas.in] ${inquiryType} — ${name}`);
+        const body = encodeURIComponent(formattedMessage);
+        setMailtoFallback(`mailto:${SITE_LINKS.email}?subject=${sub}&body=${body}`);
+      } else {
+        setMailtoFallback("");
+      }
       setName("");
       setEmail("");
       setPhone("");
@@ -77,7 +88,8 @@ export function ContactForm() {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="glass-panel space-y-6 rounded-2xl p-6 sm:p-8" noValidate>
+    <form onSubmit={handleSubmit} className="liquid-glass space-y-6 rounded-2xl p-6 sm:p-8" noValidate>
+      <AvailabilityBadge />
       <div>
         <label className="block font-mono text-[11px] uppercase tracking-[0.2em] text-[#929DAA]">
           Enquiry Type
@@ -228,9 +240,20 @@ export function ContactForm() {
       )}
 
       {status === "success" && (
-        <div className="flex items-center gap-2 rounded-xl border border-[#14B8A6]/35 bg-[#14B8A6]/10 px-4 py-3 text-xs text-[#14B8A6]">
-          <CheckCircle2 className="h-4 w-4 shrink-0" />
-          <span>{feedback}</span>
+        <div className="space-y-2 rounded-xl border border-[#14B8A6]/35 bg-[#14B8A6]/10 px-4 py-3 text-xs text-[#14B8A6]">
+          <div className="flex items-center gap-2">
+            <CheckCircle2 className="h-4 w-4 shrink-0" />
+            <span>{feedback}</span>
+          </div>
+          {mailtoFallback && (
+            <a
+              href={mailtoFallback}
+              className="inline-flex items-center gap-1.5 text-[#38BDF8] underline underline-offset-2 hover:text-[#F5F5F7]"
+            >
+              <Mail className="h-3.5 w-3.5" />
+              Open in your email app as a direct backup
+            </a>
+          )}
         </div>
       )}
 
