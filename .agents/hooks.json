@@ -1,0 +1,32 @@
+{
+  "thomu-safety-gate": {
+    "enabled": false,
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ./scripts/thomu-command-safety.js",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "thomu-post-write-check": {
+    "enabled": false,
+    "PostToolUse": [
+      {
+        "matcher": "write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ./scripts/thomu-post-write.js",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -45,3 +45,19 @@ npx tsc --noEmit
 npm run lint
 npm run build
 ```
+
+---
+
+# THOMU Workspace Charter
+
+This repository is part of the THOMU ecosystem. Follow the global THOMU Engineering Charter (`~/.gemini/AGENTS.md`) and the workspace rules in `.agents/rules/`.
+
+## First Action
+Inspect the repository before proposing a stack or making changes. Read manifests, lockfiles, existing architecture, database schema, tests, environment examples, deployment files, Git status, and all applicable instructions.
+
+## Scope & Delivery
+- Work only in the folders attached to the current Antigravity Project unless explicitly authorized.
+- Preserve unrelated work and existing architecture.
+- Define observable acceptance criteria, implement in small increments, verify actual behavior, and report evidence.
+- Update documentation when setup, architecture, data model, API, or operations change.
+- Never push secrets, alter production billing/DNS, or claim an unconfigured integration is connected.
