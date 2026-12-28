@@ -91,8 +91,37 @@ interface ProbeResult {
   ms: number;
 }
 
-type AdminSection = "overview" | "crm" | "cms" | "seo-media" | "security";
+type AdminSection =
+  | "overview"
+  | "crm"
+  | "social"
+  | "google"
+  | "cms"
+  | "seo-media"
+  | "security";
 type RegistryTab = "projects" | "ventures" | "insights" | "ideas";
+
+interface SocialProfileRow {
+  id?: string;
+  platform: string;
+  username: string;
+  profile_url: string;
+  display_name: string | null;
+  bio: string | null;
+  avatar_url: string | null;
+  status: string;
+  is_public: boolean;
+  sync_error: string | null;
+}
+
+interface GoogleServiceRow {
+  id: string;
+  name: string;
+  purpose: string;
+  status: "connected" | "verified" | "not_configured";
+  requiredEnv: string[];
+  notes: string;
+}
 
 const ENQUIRY_STATUSES = [
   "NEW",
@@ -145,12 +174,20 @@ export default function AdminPage() {
   });
   const [settingsSaved, setSettingsSaved] = useState("");
 
+  const [socialUrl, setSocialUrl] = useState("");
+  const [socialBusy, setSocialBusy] = useState(false);
+  const [socialMsg, setSocialMsg] = useState("");
+  const [socialProfiles, setSocialProfiles] = useState<SocialProfileRow[]>([]);
+  const [googleServices, setGoogleServices] = useState<GoogleServiceRow[]>([]);
+
   const loadOverview = useCallback(async () => {
     setOverviewLoading(true);
     try {
-      const [ovRes, setRes] = await Promise.all([
+      const [ovRes, setRes, socRes, intRes] = await Promise.all([
         fetch("/api/admin/overview"),
         fetch("/api/admin/settings"),
+        fetch("/api/admin/social"),
+        fetch("/api/admin/integrations"),
       ]);
       if (ovRes.ok) {
         const data = (await ovRes.json()) as OverviewData;
@@ -164,6 +201,14 @@ export default function AdminPage() {
             ...sData.settings.feature_flags,
           }));
         }
+      }
+      if (socRes.ok) {
+        const socData = await socRes.json();
+        setSocialProfiles(socData.profiles || []);
+      }
+      if (intRes.ok) {
+        const intData = await intRes.json();
+        setGoogleServices(intData.services || []);
       }
     } finally {
       setOverviewLoading(false);
@@ -411,6 +456,84 @@ export default function AdminPage() {
     }
   };
 
+  const handleImportSocial = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!socialUrl.trim()) return;
+    setSocialBusy(true);
+    setSocialMsg("");
+    try {
+      const res = await fetch("/api/admin/social", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: socialUrl }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setSocialMsg(data.error || "Failed to import profile.");
+        return;
+      }
+      setSocialUrl("");
+      if (data.saved && data.profile) {
+        setSocialProfiles((prev) => [
+          data.profile,
+          ...prev.filter((p) => p.profile_url !== data.profile.profile_url),
+        ]);
+        setSocialMsg(
+          `Imported ${data.imported.platform} (@${data.imported.username}) as DRAFT.`
+        );
+      } else if (data.imported) {
+        setSocialProfiles((prev) => [
+          {
+            platform: data.imported.platform,
+            username: data.imported.username,
+            profile_url: data.imported.profileUrl,
+            display_name: data.imported.displayName,
+            bio: data.imported.bio,
+            avatar_url: data.imported.avatarUrl,
+            status: "DRAFT",
+            is_public: false,
+            sync_error: data.imported.syncError,
+          },
+          ...prev,
+        ]);
+        setSocialMsg(
+          data.message || "Parsed profile preview (connect SUPABASE_SERVICE_ROLE_KEY to save)."
+        );
+      }
+    } catch {
+      setSocialMsg("Network error importing profile.");
+    } finally {
+      setSocialBusy(false);
+    }
+  };
+
+  const handleApproveSocial = async (
+    id: string,
+    patch: { status?: string; is_public?: boolean }
+  ) => {
+    const res = await fetch("/api/admin/social", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, ...patch }),
+    });
+    if (res.ok) {
+      setSocialProfiles((prev) =>
+        prev.map((p) => (p.id === id ? { ...p, ...patch } : p))
+      );
+    }
+  };
+
+  const handleDeleteSocial = async (id: string) => {
+    if (!window.confirm("Remove this social profile?")) return;
+    const res = await fetch(
+      `/api/admin/social?id=${encodeURIComponent(id)}`,
+      { method: "DELETE" }
+    );
+    if (res.ok) {
+      setSocialProfiles((prev) => prev.filter((p) => p.id !== id));
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex min-h-[70vh] items-center justify-center bg-[#050507] text-sm text-[#8E8E93]">
@@ -502,8 +625,10 @@ export default function AdminPage() {
   }> = [
     { id: "overview", label: "Overview", icon: LayoutDashboard },
     { id: "crm", label: "Enquiries CRM", icon: Inbox },
+    { id: "social", label: "Social Identity", icon: Share2 },
+    { id: "google", label: "Google Ecosystem", icon: Globe },
     { id: "cms", label: "CMS Registry", icon: Layers },
-    { id: "seo-media", label: "Media & Search", icon: Share2 },
+    { id: "seo-media", label: "Media & Search", icon: Radar },
     { id: "security", label: "Security & Flags", icon: Shield },
   ];
 
@@ -998,6 +1123,177 @@ export default function AdminPage() {
                 ))}
               </div>
             )}
+          </div>
+        )}
+
+        {/* SOCIAL IDENTITY MANAGER */}
+        {section === "social" && (
+          <div className="space-y-6">
+            <div className="liquid-glass rounded-2xl p-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-base font-semibold text-[#F5F5F7]">
+                    Social Identity URL Importer
+                  </h2>
+                  <p className="mt-1 text-xs text-[#8E8E93]">
+                    Paste any public profile URL (GitHub, Instagram, LinkedIn, YouTube, X, Threads, TikTok, Facebook). Imported entries remain DRAFT until approved.
+                  </p>
+                </div>
+                <Link
+                  href="/links"
+                  target="_blank"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs text-[#F5F5F7] hover:border-[#38BDF8]/40"
+                >
+                  Open /links Hub
+                  <ExternalLink className="h-3 w-3 text-[#38BDF8]" />
+                </Link>
+              </div>
+
+              <form onSubmit={handleImportSocial} className="mt-4 flex flex-col gap-2 sm:flex-row">
+                <input
+                  type="url"
+                  required
+                  value={socialUrl}
+                  onChange={(e) => setSocialUrl(e.target.value)}
+                  placeholder="https://github.com/gptthomu-cmd or https://instagram.com/..."
+                  className="flex-1 rounded-xl border border-white/10 bg-[#050507] px-3.5 py-2 text-xs text-[#F5F5F7] placeholder-[#8E8E93]/60 outline-none focus:border-[#38BDF8]/60"
+                />
+                <button
+                  type="submit"
+                  disabled={socialBusy}
+                  className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-[#38BDF8]/45 bg-[#38BDF8]/15 px-4 py-2 text-xs font-medium text-[#F5F5F7] transition hover:border-[#38BDF8] disabled:opacity-50"
+                >
+                  {socialBusy ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-[#38BDF8]" />
+                  ) : (
+                    <Send className="h-3.5 w-3.5 text-[#38BDF8]" />
+                  )}
+                  Detect &amp; Import
+                </button>
+              </form>
+              {socialMsg && (
+                <p className="mt-3 text-xs text-[#14B8A6]">{socialMsg}</p>
+              )}
+            </div>
+
+            <div className="liquid-glass rounded-2xl p-6">
+              <h3 className="text-sm font-semibold text-[#F5F5F7]">
+                Imported &amp; Managed Profiles ({socialProfiles.length})
+              </h3>
+              {socialProfiles.length === 0 ? (
+                <p className="mt-3 text-xs text-[#8E8E93]">
+                  No imported profiles yet. Paste a URL above to detect platform, extract handle, and preview metadata.
+                </p>
+              ) : (
+                <div className="mt-4 space-y-3">
+                  {socialProfiles.map((profile, idx) => (
+                    <div
+                      key={profile.id || profile.profile_url + idx}
+                      className="rounded-xl border border-white/[0.06] bg-[#050507]/70 p-4"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="rounded-full border border-[#38BDF8]/30 bg-[#38BDF8]/10 px-2.5 py-0.5 font-mono text-[10px] text-[#38BDF8]">
+                            {profile.platform}
+                          </span>
+                          <span className="text-sm font-medium text-[#F5F5F7]">
+                            {profile.display_name || profile.username}
+                          </span>
+                          <span className="font-mono text-xs text-[#8E8E93]">
+                            @{profile.username}
+                          </span>
+                        </div>
+                        {profile.id && (
+                          <div className="flex flex-wrap items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleApproveSocial(profile.id!, {
+                                  status:
+                                    profile.status === "APPROVED"
+                                      ? "DRAFT"
+                                      : "APPROVED",
+                                  is_public: profile.status !== "APPROVED",
+                                })
+                              }
+                              className={`rounded-lg border px-2.5 py-1 font-mono text-[10px] ${
+                                profile.status === "APPROVED" && profile.is_public
+                                  ? "border-[#14B8A6]/40 bg-[#14B8A6]/15 text-[#14B8A6]"
+                                  : "border-white/10 bg-white/[0.04] text-[#F5F5F7]"
+                              }`}
+                            >
+                              {profile.status === "APPROVED" && profile.is_public
+                                ? "PUBLIC · APPROVED"
+                                : "APPROVE & PUBLISH"}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteSocial(profile.id!)}
+                              className="rounded-lg border border-white/10 bg-white/[0.04] p-1.5 text-[#8E8E93] hover:text-red-400"
+                              aria-label="Delete social profile"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                      {profile.bio && (
+                        <p className="mt-2 text-xs text-[#8E8E93]">{profile.bio}</p>
+                      )}
+                      {profile.sync_error && (
+                        <p className="mt-2 font-mono text-[11px] text-[#D6B36A]">
+                          {profile.sync_error}
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* GOOGLE CONNECT ECOSYSTEM */}
+        {section === "google" && (
+          <div className="liquid-glass rounded-2xl p-6">
+            <div className="flex items-center gap-2 text-[#38BDF8]">
+              <Globe className="h-4 w-4" />
+              <h2 className="text-base font-semibold text-[#F5F5F7]">
+                Google Connect Ecosystem
+              </h2>
+            </div>
+            <p className="mt-1 text-xs text-[#8E8E93]">
+              Live configuration status for Google services. Unconfigured services are explicitly marked until OAuth or API credentials are added in Vercel.
+            </p>
+
+            <div className="mt-5 grid gap-3 sm:grid-cols-2">
+              {googleServices.map((svc) => (
+                <div
+                  key={svc.id}
+                  className="rounded-xl border border-white/[0.06] bg-[#050507]/70 p-4"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-sm font-medium text-[#F5F5F7]">
+                      {svc.name}
+                    </p>
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] uppercase ${
+                        svc.status === "connected" || svc.status === "verified"
+                          ? "border border-[#14B8A6]/35 bg-[#14B8A6]/12 text-[#14B8A6]"
+                          : "border border-white/10 bg-white/[0.04] text-[#8E8E93]"
+                      }`}
+                    >
+                      {svc.status.replace("_", " ")}
+                    </span>
+                  </div>
+                  <p className="mt-1.5 text-xs text-[#8E8E93]">{svc.purpose}</p>
+                  <p className="mt-2 font-mono text-[10px] text-[#8E8E93]">
+                    Env: {svc.requiredEnv.join(", ")}
+                  </p>
+                  <p className="mt-1 text-[11px] text-[#8E8E93]/80">{svc.notes}</p>
+                </div>
+              ))}
+            </div>
           </div>
         )}
 

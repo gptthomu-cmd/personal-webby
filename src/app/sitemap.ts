@@ -31,6 +31,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/timeline",
     "/learning",
     "/now",
+    "/links",
     "/resources",
     "/contact",
     "/privacy",
