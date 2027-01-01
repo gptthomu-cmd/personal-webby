@@ -1,10 +1,10 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "George S. Thomas — Nedumpurath Group & Systems Builder";
 export const size = {
   width: 1200,
   height: 630,
 };
+
 export const contentType = "image/png";
 
 export default function OpenGraphImage() {
@@ -12,49 +12,52 @@ export default function OpenGraphImage() {
     (
       <div
         style={{
-          height: "100%",
           width: "100%",
+          height: "100%",
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          backgroundColor: "#050507",
-          backgroundImage:
-            "radial-gradient(ellipse 65% 55% at 80% 25%, rgba(56, 189, 248, 0.16), transparent 70%)",
           padding: "72px",
-          color: "#F5F5F7",
-          fontFamily: "sans-serif",
-          border: "1px solid rgba(255,255,255,0.08)",
+          background: "#0B0B0A",
+          color: "#F4F1EA",
+          fontFamily: "Georgia, serif",
+          border: "1px solid rgba(244, 241, 234, 0.14)",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: "18px" }}>
-          <div
-            style={{
-              width: "54px",
-              height: "54px",
-              borderRadius: "14px",
-              border: "1px solid rgba(255, 255, 255, 0.18)",
-              backgroundColor: "rgba(255, 255, 255, 0.04)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              color: "#F5F5F7",
-              fontSize: "22px",
-              fontWeight: 700,
-            }}
-          >
-            GT
-          </div>
-          <span style={{ fontSize: "16px", color: "#8E8E93", letterSpacing: "0.18em" }}>
-            GEORGESTHOMAS.IN
-          </span>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            fontSize: "14px",
+            letterSpacing: "0.2em",
+            color: "#D4A359",
+            fontFamily: "monospace",
+          }}
+        >
+          <span>THODUPUZHA, KERALA · IN</span>
+          <span>NEDUMPURATH GROUP</span>
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-          <div style={{ fontSize: "64px", fontWeight: 700, letterSpacing: "-0.03em" }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
+          <div
+            style={{
+              fontSize: "88px",
+              lineHeight: 0.94,
+              letterSpacing: "-0.03em",
+              color: "#F4F1EA",
+            }}
+          >
             George S. Thomas
           </div>
-          <div style={{ fontSize: "28px", color: "#38BDF8" }}>
-            Nedumpurath Group · EV Infrastructure &amp; Systems
+          <div
+            style={{
+              fontSize: "26px",
+              color: "#8E8B82",
+              fontFamily: "sans-serif",
+            }}
+          >
+            Managing Director, Nedumpurath Group · Systems Builder · Creator
           </div>
         </div>
 
@@ -62,14 +65,16 @@ export default function OpenGraphImage() {
           style={{
             display: "flex",
             justifyContent: "space-between",
-            borderTop: "1px solid rgba(255,255,255,0.08)",
+            borderTop: "1px solid rgba(244, 241, 234, 0.14)",
             paddingTop: "24px",
-            fontSize: "18px",
-            color: "#8E8E93",
+            fontSize: "16px",
+            letterSpacing: "0.14em",
+            color: "#8E8B82",
+            fontFamily: "monospace",
           }}
         >
-          <span>Thodupuzha, Kerala, India</span>
-          <span>NKT Charge Hub · THOMU OS · Creative Lab</span>
+          <span>GEORGESTHOMAS.IN</span>
+          <span style={{ color: "#D4A359" }}>THOMUDIDNOT</span>
         </div>
       </div>
     ),

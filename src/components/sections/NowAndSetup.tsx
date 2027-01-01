@@ -1,96 +1,86 @@
 "use client";
 
-import { useState } from "react";
 import { useLanguage } from "@/context/LanguageContext";
-import { GlassCard } from "@/components/ui/GlassCard";
-import { FadeInSection } from "@/components/ui/MotionPrimitives";
-import { cn } from "@/lib/utils";
 
 export function NowAndSetup() {
-  const { t } = useLanguage();
-  const [tab, setTab] = useState<"now" | "setup">("now");
+  const { locale } = useLanguage();
+
+  const horizons = [
+    {
+      period: "OCT 14, 2027 — Q4",
+      title:
+        locale === "ml"
+          ? "പ്രവർത്തന അടിത്തറയും ERP സംയോജനവും"
+          : "Operational Foundation & ERP Modernization",
+      details:
+        locale === "ml"
+          ? "എൻ.കെ.ടി വെസൽസ് ഹൗസിലെ ബില്ലിംഗ്-ടു-ERP മാറ്റവും ഇ.വി. ചാർജിംഗ് ടെലിമെട്രി ഏകീകരണവും."
+          : "Complete passive billing-to-ERP transition at NKT Vessels House, stabilize OCPP charger telemetry at NKT Charge Hub, and unify private nkt-fin-os double-entry reporting.",
+    },
+    {
+      period: "2028",
+      title:
+        locale === "ml"
+          ? "ഹൈബ്രിഡ് ഓട്ടോമേഷനും പ്രാദേശിക അടിസ്ഥാന സൗകര്യവും"
+          : "Hybrid Automation & Infrastructure Scaling",
+      details:
+        locale === "ml"
+          ? "ഉബുണ്ടു സെർവർ + n8n + പ്രൈവറ്റ് AI വർക്ക്‌ഫ്ലോകൾ ബിസിനസ്സ് പ്രവർത്തനങ്ങളുമായി ബന്ധിപ്പിക്കുന്നു."
+          : "Expand Tailscale-isolated n8n and local Ollama workflows for inventory alerts, automated daily briefings, and commercial property operations at Nedumpurath Towers.",
+    },
+    {
+      period: "2029",
+      title:
+        locale === "ml"
+          ? "ദീർഘകാല ആസ്തികളും ഡിജിറ്റൽ പ്ലാറ്റ്‌ഫോമും"
+          : "Compounding Assets & Ecosystem Maturity",
+      details:
+        locale === "ml"
+          ? "നെടുമ്പുറത്ത് ഗ്രൂപ്പ് സംരംഭങ്ങളുടെ വികസനവും സ്വതന്ത്ര ഡിജിറ്റൽ ഉൽപ്പന്നങ്ങളുടെ നിർമ്മാണവും."
+          : "Scale clean mobility and commercial ventures in Kerala while maturing THOMU Second Brain and independent digital software assets.",
+    },
+  ];
 
   return (
-    <section id="now" className="relative pb-20 pt-4 sm:pb-28">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <FadeInSection>
-          <GlassCard interactive={false} className="p-6 sm:p-8">
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.08] pb-4">
-              <div className="inline-flex rounded-full border border-white/[0.08] bg-white/[0.02] p-1">
-                <button
-                  type="button"
-                  onClick={() => setTab("now")}
-                  className={cn(
-                    "rounded-full px-4 py-1.5 text-xs font-medium transition",
-                    tab === "now"
-                      ? "bg-white/[0.1] text-[#F5F5F7]"
-                      : "text-[#8E8E93] hover:text-[#F5F5F7]"
-                  )}
-                >
-                  {t.lab.tabNow}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTab("setup")}
-                  className={cn(
-                    "rounded-full px-4 py-1.5 text-xs font-medium transition",
-                    tab === "setup"
-                      ? "bg-white/[0.1] text-[#F5F5F7]"
-                      : "text-[#8E8E93] hover:text-[#F5F5F7]"
-                  )}
-                >
-                  {t.lab.tabSetup}
-                </button>
-              </div>
-              <span className="font-mono text-[11px] text-[#52525B]">
-                THOMU // LOG
-              </span>
-            </div>
+    <section
+      id="roadmap"
+      className="border-b border-[rgba(244,241,234,0.10)] bg-[#0B0B0A] py-20 sm:py-28"
+    >
+      <div className="mx-auto max-w-7xl px-4 sm:px-8">
+        <div className="mb-12 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#8E8B82]">
+              06 / {locale === "ml" ? "ഭാവി രൂപരേഖ" : "ARCHITECTURAL ROADMAP"}
+            </p>
+            <h2 className="font-display mt-3 text-[clamp(2.2rem,5vw,4rem)] leading-[0.98] tracking-[-0.02em] text-[#F4F1EA]">
+              2027 – 2029
+            </h2>
+          </div>
+          <p className="max-w-md text-sm text-[#8E8B82]">
+            {locale === "ml"
+              ? "അടിസ്ഥാന സൗകര്യ വികസനവും ബിസിനസ്സ് ഓട്ടോമേഷനും ലക്ഷ്യമിട്ടുള്ള ഘട്ടം ഘട്ടമായുള്ള പദ്ധതി."
+              : "Phased execution horizon anchored to October 14, 2027—prioritizing durable infrastructure, financial discipline, and private automation."}
+          </p>
+        </div>
 
-            {tab === "now" ? (
-              <div className="mt-6 space-y-4">
-                {t.lab.changelog.map((entry) => (
-                  <div
-                    key={entry.title}
-                    className="flex flex-col gap-1 border-b border-white/[0.05] pb-4 last:border-b-0 last:pb-0 sm:flex-row sm:items-baseline sm:gap-6"
-                  >
-                    <span className="w-28 shrink-0 font-mono text-xs text-[#38BDF8]">
-                      {entry.date}
-                    </span>
-                    <div>
-                      <h3 className="text-sm font-medium text-[#F5F5F7]">
-                        {entry.title}
-                      </h3>
-                      <p className="mt-1 text-xs leading-relaxed text-[#8E8E93]">
-                        {entry.detail}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                {t.lab.setupShelf.map((group) => (
-                  <div key={group.category} className="space-y-2.5">
-                    <h3 className="font-mono text-[11px] uppercase tracking-wider text-[#38BDF8]">
-                      {group.category}
-                    </h3>
-                    <ul className="space-y-1.5">
-                      {group.items.map((item) => (
-                        <li
-                          key={item}
-                          className="text-xs leading-relaxed text-[#8E8E93]"
-                        >
-                          {item}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-            )}
-          </GlassCard>
-        </FadeInSection>
+        <div className="grid grid-cols-1 border-t border-l border-[rgba(244,241,234,0.10)] lg:grid-cols-3">
+          {horizons.map((step) => (
+            <div
+              key={step.period}
+              className="border-r border-b border-[rgba(244,241,234,0.10)] bg-[#141412]/50 p-6 sm:p-8"
+            >
+              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#D4A359]">
+                {step.period}
+              </p>
+              <h3 className="font-display mt-4 text-2xl text-[#F4F1EA] sm:text-3xl">
+                {step.title}
+              </h3>
+              <p className="mt-4 max-w-[62ch] text-sm leading-relaxed text-[#8E8B82]">
+                {step.details}
+              </p>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );

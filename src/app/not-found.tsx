@@ -1,35 +1,32 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
-import { GlassCard } from "@/components/ui/GlassCard";
 
 export default function NotFound() {
   const { t } = useLanguage();
 
   return (
-    <div className="flex min-h-[75vh] items-center justify-center px-4 py-20">
-      <GlassCard interactive={false} className="max-w-md p-8 text-center">
-        <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#38BDF8]">
+    <div className="flex min-h-[75dvh] items-center bg-[#0B0B0A] px-4 py-20 sm:px-8">
+      <div className="mx-auto w-full max-w-5xl border-t border-b border-[rgba(244,241,234,0.10)] py-16">
+        <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#D4A359]">
           {t.notFound.eyebrow}
         </p>
-        <h1 className="mt-4 text-2xl font-semibold tracking-[-0.03em] text-[#F5F5F7] sm:text-3xl">
+        <h1 className="font-display mt-4 text-[clamp(3rem,8vw,6.5rem)] leading-[0.94] tracking-[-0.03em] text-[#F4F1EA]">
           {t.notFound.title}
         </h1>
-        <p className="mt-3 text-sm leading-relaxed text-[#8E8E93]">
+        <p className="mt-6 max-w-xl text-base text-[#8E8B82]">
           {t.notFound.description}
         </p>
-        <div className="mt-7">
+        <div className="mt-8">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 rounded-full border border-white/[0.14] bg-white/[0.06] px-5 py-2.5 text-xs font-medium text-[#F5F5F7] transition hover:border-[#38BDF8]/50"
+            className="inline-flex min-h-12 items-center border border-[rgba(244,241,234,0.2)] px-6 py-3 font-mono text-xs uppercase tracking-[0.14em] text-[#F4F1EA] transition hover:border-[#D4A359] hover:text-[#D4A359]"
           >
-            <ArrowLeft className="h-3.5 w-3.5 text-[#38BDF8]" />
             {t.notFound.cta}
           </Link>
         </div>
-      </GlassCard>
+      </div>
     </div>
   );
 }
