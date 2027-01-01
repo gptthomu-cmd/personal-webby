@@ -1,347 +1,203 @@
 "use client";
 
-import { useState } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ArrowUpRight, MapPin, X, Zap } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
-import { SITE_LINKS } from "@/data/site-content";
+import { VentureItem } from "@/data/site-content";
+import { GlassCard } from "@/components/ui/GlassCard";
+import { ChapterHeader, FadeInSection } from "@/components/ui/MotionPrimitives";
 import { cn } from "@/lib/utils";
 
-type VentureKey = "charge-hub" | "towers" | "vessels" | "warehouse";
-
 export function VenturesBento() {
-  const { locale, t } = useLanguage();
-  const [selected, setSelected] = useState<VentureKey>("charge-hub");
+  const { t } = useLanguage();
+  const [selected, setSelected] = useState<VentureItem | null>(null);
 
-  // Interactive EV Charge Time Estimator state
-  const [batteryKwh, setBatteryKwh] = useState<number>(50);
-  const [startSoc, setStartSoc] = useState<number>(20);
-  const [targetSoc, setTargetSoc] = useState<number>(80);
-  const [chargerKw, setChargerKw] = useState<number>(90);
-
-  const chargeHub = t.ventures.items.find((v) => v.id === "nkt-charge-hub");
-  const towers = t.ventures.items.find((v) => v.id === "nedumpurath-towers");
-  const vessels = t.ventures.items.find((v) => v.id === "nkt-vessels-house");
-
-  const units: Array<{
-    id: VentureKey;
-    index: string;
-    name: string;
-    sector: string;
-    status: string;
-    location: string;
-    description: string;
-    specs: string[];
-  }> = [
-    {
-      id: "charge-hub",
-      index: "01",
-      name: chargeHub?.name || "NKT Charge Hub",
-      sector: locale === "ml" ? "ഇ.വി. അടിസ്ഥാന സൗകര്യം" : "EV Infrastructure · IonGrid",
-      status: "OPERATIONAL · 2026",
-      location: "Nedumpurath Towers, Thodupuzha City Centre",
-      description:
-        chargeHub?.description ||
-        "Public EV fast-charging station at Nedumpurath Towers with a 90 kW dual-gun CCS2 DC fast charger and a 3.3 kW 16A AC plug.",
-      specs: [
-        "90 kW Dual-Gun CCS2 DC Fast Charger",
-        "3.3 kW 16A AC Charging Point",
-        "OCPP 1.6J / 2.0.1 Networked",
-      ],
-    },
-    {
-      id: "towers",
-      index: "02",
-      name: towers?.name || "Nedumpurath Towers",
-      sector: locale === "ml" ? "വാണിജ്യ സമുച്ചയം" : "Commercial Real Estate",
-      status: "ACTIVE",
-      location: "Idukki Road, opp. Josco Jewellery, Thodupuzha",
-      description:
-        towers?.description ||
-        "Commercial property located in Thodupuzha City Centre opposite Josco Jewellery.",
-      specs: [
-        "Prime City Centre Commercial Complex",
-        "Retail & Office Tenancy",
-        "Integrated EV Fast-Charging Forecourt",
-      ],
-    },
-    {
-      id: "vessels",
-      index: "03",
-      name: vessels?.name || "NKT Vessels House",
-      sector: locale === "ml" ? "റീട്ടെയിൽ പാരമ്പര്യം" : "Legacy Retail & ERP Modernization",
-      status: "MODERNIZING",
-      location: "Market Road, Thodupuzha, Kerala",
-      description:
-        vessels?.description ||
-        "Our flagship legacy retail business in Thodupuzha undergoing passive billing-to-ERP modernization.",
-      specs: [
-        "Multi-Decade Cookware & Brass Heritage",
-        "Passive Billing-to-ERP Transition",
-        "Inventory & Supplier Structuring",
-      ],
-    },
-    {
-      id: "warehouse",
-      index: "04",
-      name: locale === "ml" ? "തോമസ്സൺ വെയർഹൗസ്" : "Thomasson Warehouse",
-      sector: locale === "ml" ? "ലോജിസ്റ്റിക്സ് & സംഭരണം" : "Logistics & Storage Operations",
-      status: "OPERATIONAL",
-      location: "Thodupuzha, Kerala",
-      description:
-        locale === "ml"
-          ? "എൻ.കെ.ടി വെസൽസ് ഹൗസിന്റെ വിതരണവും സംഭരണ പ്രവർത്തനങ്ങളും പിന്തുണയ്ക്കുന്ന ലോജിസ്റ്റിക്സ് കേന്ദ്രം."
-          : "Commercial warehousing and regional inventory distribution supporting NKT Vessels House retail operations.",
-      specs: [
-        "Bulk Retail Stock Management",
-        "Regional Supply Continuity",
-        "Structured Dispatch Workflows",
-      ],
-    },
-  ];
-
-  const activeUnit = units.find((u) => u.id === selected) || units[0];
-
-  const validTarget = Math.max(targetSoc, startSoc + 5);
-  const kwhNeeded = Math.max(0, (batteryKwh * (validTarget - startSoc)) / 100);
-  // Real-world DC charging efficiency taper (~88% effective) vs AC (~92%)
-  const effectiveKw = chargerKw >= 50 ? chargerKw * 0.88 : chargerKw * 0.92;
-  const totalMinutes = Math.max(1, Math.round((kwhNeeded / effectiveKw) * 60));
-  const hours = Math.floor(totalMinutes / 60);
-  const mins = totalMinutes % 60;
-  const formattedDuration =
-    hours > 0 ? `${hours}h ${mins}m` : `${mins} min`;
+  useEffect(() => {
+    if (!selected) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelected(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [selected]);
 
   return (
-    <section
-      id="ventures"
-      className="border-b border-[rgba(244,241,234,0.10)] bg-[#0B0B0A] py-20 sm:py-28"
-    >
-      <div className="mx-auto max-w-7xl px-4 sm:px-8">
-        <div className="mb-12 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#8E8B82]">
-              03 / {locale === "ml" ? "നെടുമ്പുറത്ത് ഗ്രൂപ്പ്" : "VENTURES · NEDUMPURATH GROUP"}
-            </p>
-            <h2 className="font-display mt-3 text-[clamp(2.2rem,5vw,4rem)] leading-[0.98] tracking-[-0.02em] text-[#F4F1EA]">
-              {t.ventures.title}
-            </h2>
-          </div>
-          <p className="max-w-md text-sm text-[#8E8B82]">
-            {t.ventures.intro}
-          </p>
-        </div>
+    <section id="ventures" className="relative py-20 sm:py-28">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <FadeInSection>
+          <ChapterHeader
+            chapter={t.ventures.chapter}
+            title={t.ventures.title}
+            intro={t.ventures.intro}
+          />
+        </FadeInSection>
 
-        {/* Asymmetric 2-Column Magazine Layout */}
-        <div className="grid grid-cols-1 border-t border-[rgba(244,241,234,0.10)] lg:grid-cols-12">
-          {/* Left Column: Selectable Vertical Index */}
-          <div className="divide-y divide-[rgba(244,241,234,0.10)] border-b border-[rgba(244,241,234,0.10)] lg:col-span-5 lg:border-b-0 lg:border-r">
-            {units.map((unit) => {
-              const isSelected = unit.id === selected;
-              return (
-                <button
-                  key={unit.id}
-                  type="button"
-                  onClick={() => setSelected(unit.id)}
-                  className={cn(
-                    "flex min-h-20 w-full items-start justify-between gap-4 px-2 py-6 text-left transition-colors sm:px-4",
-                    isSelected
-                      ? "bg-[#141412]"
-                      : "hover:bg-[#141412]/50"
-                  )}
-                >
-                  <div>
-                    <p
-                      className={cn(
-                        "font-mono text-[11px] uppercase tracking-[0.12em]",
-                        isSelected ? "text-[#D4A359]" : "text-[#8E8B82]"
+        <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {t.ventures.items.map((item, idx) => (
+            <FadeInSection
+              key={item.id}
+              delay={idx * 0.04}
+              className={cn(item.featured && "md:col-span-2")}
+            >
+              <GlassCard
+                onClick={() => setSelected(item)}
+                className="flex h-full flex-col justify-between p-6"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.1] bg-white/[0.03] px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#E2E8F0]">
+                      {item.featured && (
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#38BDF8]" />
                       )}
-                    >
-                      {unit.index} / {unit.status}
-                    </p>
-                    <h3 className="font-display mt-1.5 text-2xl text-[#F4F1EA] sm:text-3xl">
-                      {unit.name}
-                    </h3>
-                    <p className="mt-1 text-xs text-[#8E8B82]">{unit.sector}</p>
+                      {item.badge}
+                    </span>
+                    <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[#52525B]">
+                      {t.ventures.inspectLabel}
+                      <ArrowUpRight className="h-3.5 w-3.5" />
+                    </span>
                   </div>
-                  <span
-                    className={cn(
-                      "mt-1 font-mono text-xs",
-                      isSelected ? "text-[#D4A359]" : "text-[#8E8B82]"
-                    )}
-                  >
-                    {isSelected ? "→" : ""}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
 
-          {/* Right Column: Rich Detail Canvas + Live EV Estimator */}
-          <div className="bg-[#141412] p-6 sm:p-10 lg:col-span-7">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[rgba(244,241,234,0.10)] pb-4 font-mono text-[11px] uppercase tracking-[0.12em]">
-              <span className="text-[#D4A359]">
-                {activeUnit.index} / {activeUnit.sector}
-              </span>
-              <span className="text-[#8E8B82]">{activeUnit.location}</span>
-            </div>
+                  <h3 className="mt-4 flex items-center gap-2 text-xl font-semibold tracking-[-0.02em] text-[#F5F5F7]">
+                    {item.featured && <Zap className="h-4 w-4 text-[#38BDF8]" />}
+                    {item.name}
+                  </h3>
 
-            <h3 className="font-display mt-6 text-3xl text-[#F4F1EA] sm:text-5xl">
-              {activeUnit.name}
-            </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[#8E8E93]">
+                    {item.description}
+                  </p>
 
-            <p className="mt-4 max-w-[62ch] text-base leading-relaxed text-[#8E8B82]">
-              {activeUnit.description}
-            </p>
-
-            <ul className="mt-6 grid gap-2 border-t border-[rgba(244,241,234,0.10)] pt-5 font-mono text-xs text-[#F4F1EA] sm:grid-cols-2">
-              {activeUnit.specs.map((spec) => (
-                <li key={spec} className="flex items-center gap-2">
-                  <span className="text-[#D4A359]">/</span>
-                  <span>{spec}</span>
-                </li>
-              ))}
-            </ul>
-
-            {activeUnit.id === "charge-hub" && (
-              <>
-                <div className="mt-6 flex flex-wrap gap-4">
-                  <a
-                    href={SITE_LINKS.chargeHub.googleMaps}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-12 items-center gap-2 border border-[#D4A359] px-4 py-2 font-mono text-xs uppercase tracking-[0.12em] text-[#F4F1EA] transition hover:bg-[#D4A359] hover:text-[#0B0B0A]"
-                  >
-                    Google Maps
-                    <ArrowUpRight className="h-3.5 w-3.5" />
-                  </a>
-                  <a
-                    href={SITE_LINKS.chargeHub.plugShare}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-12 items-center gap-2 border border-[rgba(244,241,234,0.2)] px-4 py-2 font-mono text-xs uppercase tracking-[0.12em] text-[#F4F1EA] transition hover:border-[#D4A359] hover:text-[#D4A359]"
-                  >
-                    PlugShare
-                    <ArrowUpRight className="h-3.5 w-3.5" />
-                  </a>
-                </div>
-
-                {/* Embedded EV Charge Time Estimator */}
-                <div className="mt-8 border-t border-[rgba(244,241,234,0.12)] pt-6">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#D4A359]">
-                      {locale === "ml"
-                        ? "ഇ.വി. ചാർജിംഗ് സമയ എസ്റ്റിമേറ്റർ"
-                        : "EV Charge Time Estimator"}
-                    </p>
-                    <div className="flex gap-2">
-                      {[90, 3.3].map((kw) => (
-                        <button
-                          key={kw}
-                          type="button"
-                          onClick={() => setChargerKw(kw)}
-                          className={cn(
-                            "min-h-12 border px-3 py-1 font-mono text-[11px] transition",
-                            chargerKw === kw
-                              ? "border-[#D4A359] text-[#D4A359]"
-                              : "border-[rgba(244,241,234,0.15)] text-[#8E8B82] hover:text-[#F4F1EA]"
-                          )}
+                  {item.specs && (
+                    <div className="mt-4 flex flex-wrap gap-1.5">
+                      {item.specs.map((spec) => (
+                        <span
+                          key={spec}
+                          className="rounded-md border border-white/[0.08] bg-white/[0.02] px-2 py-0.5 font-mono text-[11px] text-[#E2E8F0]"
                         >
-                          {kw >= 50 ? "90 kW DC" : "3.3 kW AC"}
-                        </button>
+                          {spec}
+                        </span>
                       ))}
                     </div>
-                  </div>
-
-                  <div className="mt-5 grid gap-5 sm:grid-cols-3">
-                    <div>
-                      <label
-                        htmlFor="ev-battery"
-                        className="flex justify-between font-mono text-[11px] text-[#8E8B82]"
-                      >
-                        <span>BATTERY</span>
-                        <span className="text-[#F4F1EA]">{batteryKwh} kWh</span>
-                      </label>
-                      <input
-                        id="ev-battery"
-                        type="range"
-                        min={30}
-                        max={80}
-                        step={5}
-                        value={batteryKwh}
-                        onChange={(e) => setBatteryKwh(Number(e.target.value))}
-                        className="mt-2 w-full accent-[#D4A359]"
-                      />
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="ev-start"
-                        className="flex justify-between font-mono text-[11px] text-[#8E8B82]"
-                      >
-                        <span>CURRENT SOC</span>
-                        <span className="text-[#F4F1EA]">{startSoc}%</span>
-                      </label>
-                      <input
-                        id="ev-start"
-                        type="range"
-                        min={5}
-                        max={75}
-                        step={5}
-                        value={startSoc}
-                        onChange={(e) => {
-                          const v = Number(e.target.value);
-                          setStartSoc(v);
-                          if (targetSoc <= v) setTargetSoc(Math.min(100, v + 10));
-                        }}
-                        className="mt-2 w-full accent-[#D4A359]"
-                      />
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="ev-target"
-                        className="flex justify-between font-mono text-[11px] text-[#8E8B82]"
-                      >
-                        <span>TARGET SOC</span>
-                        <span className="text-[#F4F1EA]">{validTarget}%</span>
-                      </label>
-                      <input
-                        id="ev-target"
-                        type="range"
-                        min={20}
-                        max={100}
-                        step={5}
-                        value={validTarget}
-                        onChange={(e) => setTargetSoc(Number(e.target.value))}
-                        className="mt-2 w-full accent-[#D4A359]"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="mt-5 grid grid-cols-2 gap-4 border-t border-[rgba(244,241,234,0.08)] pt-4 font-mono">
-                    <div>
-                      <p className="text-[10px] uppercase tracking-[0.12em] text-[#8E8B82]">
-                        Estimated Time
-                      </p>
-                      <p className="mt-1 text-xl text-[#D4A359]">
-                        {formattedDuration}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-[10px] uppercase tracking-[0.12em] text-[#8E8B82]">
-                        Energy Delivered
-                      </p>
-                      <p className="mt-1 text-xl text-[#F4F1EA]">
-                        {kwhNeeded.toFixed(1)} kWh
-                      </p>
-                    </div>
-                  </div>
+                  )}
                 </div>
-              </>
-            )}
-          </div>
+
+                {/* Direct Action Micro-Buttons */}
+                <div
+                  className="mt-6 flex flex-wrap gap-2 border-t border-white/[0.06] pt-4"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {item.actions.map((act) => {
+                    const isAnchor = act.href.startsWith("#");
+                    return (
+                      <a
+                        key={act.label}
+                        href={act.href}
+                        target={isAnchor ? undefined : "_blank"}
+                        rel={isAnchor ? undefined : "noopener noreferrer"}
+                        className="inline-flex items-center gap-1 rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 font-mono text-[11px] text-[#8E8E93] transition hover:border-[#38BDF8]/40 hover:text-[#F5F5F7]"
+                      >
+                        {act.label}
+                        <ArrowUpRight className="h-3 w-3" />
+                      </a>
+                    );
+                  })}
+                </div>
+              </GlassCard>
+            </FadeInSection>
+          ))}
         </div>
       </div>
+
+      {/* Liquid Glass Slide-Over Detail Drawer */}
+      {selected && (
+        <div
+          className="fixed inset-0 z-50 flex justify-end bg-black/65 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-label={selected.name}
+          onClick={() => setSelected(null)}
+        >
+          <div
+            className="liquid-glass flex h-full w-full max-w-md flex-col justify-between overflow-y-auto bg-[#050507]/90 p-6 sm:p-8"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="space-y-6">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <span className="font-mono text-[10px] uppercase tracking-widest text-[#38BDF8]">
+                    {selected.badge}
+                  </span>
+                  <h3 className="mt-1.5 text-2xl font-semibold tracking-[-0.02em] text-[#F5F5F7]">
+                    {selected.name}
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelected(null)}
+                  aria-label="Close detail drawer"
+                  className="rounded-lg border border-white/[0.1] bg-white/[0.03] p-1.5 text-[#8E8E93] hover:text-[#F5F5F7]"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <div className="space-y-2">
+                <p className="font-mono text-[11px] uppercase tracking-wider text-[#52525B]">
+                  {t.ventures.drawerOverview}
+                </p>
+                <p className="text-sm leading-relaxed text-[#8E8E93]">
+                  {selected.details.overview}
+                </p>
+              </div>
+
+              <div className="space-y-2">
+                <p className="font-mono text-[11px] uppercase tracking-wider text-[#52525B]">
+                  {t.ventures.drawerLocation}
+                </p>
+                <p className="flex items-start gap-2 text-sm text-[#F5F5F7]">
+                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#38BDF8]" />
+                  <span>{selected.details.location}</span>
+                </p>
+              </div>
+
+              <div className="space-y-2">
+                <p className="font-mono text-[11px] uppercase tracking-wider text-[#52525B]">
+                  {t.ventures.drawerHighlights}
+                </p>
+                <ul className="space-y-2">
+                  {selected.details.highlights.map((h) => (
+                    <li
+                      key={h}
+                      className="flex items-start gap-2 text-sm text-[#8E8E93]"
+                    >
+                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#38BDF8]" />
+                      <span>{h}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            <div className="mt-8 flex flex-wrap gap-2 border-t border-white/[0.08] pt-5">
+              {selected.actions.map((act) => {
+                const isAnchor = act.href.startsWith("#");
+                return (
+                  <a
+                    key={act.label}
+                    href={act.href}
+                    target={isAnchor ? undefined : "_blank"}
+                    rel={isAnchor ? undefined : "noopener noreferrer"}
+                    onClick={() => isAnchor && setSelected(null)}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.14] bg-white/[0.05] px-4 py-2 text-xs font-medium text-[#F5F5F7] transition hover:border-[#38BDF8]/50"
+                  >
+                    {act.label}
+                    <ArrowUpRight className="h-3.5 w-3.5 text-[#38BDF8]" />
+                  </a>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

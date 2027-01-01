@@ -27,16 +27,16 @@ export function AvailabilityBadge() {
   }, []);
 
   return (
-    <div className="inline-flex flex-wrap items-center gap-2 border border-[rgba(244,241,234,0.14)] bg-[#141412] px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.1em] text-[#8E8B82]">
-      <span className="h-2 w-2 bg-[#D4A359]" />
-      <span className="text-[#F4F1EA]">
+    <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.03] px-3.5 py-1.5 text-[11px] text-[#8E8E93]">
+      <span className="h-2 w-2 rounded-full bg-[#14B8A6] shadow-[0_0_8px_rgba(20,184,166,0.65)]" />
+      <span className="text-[#F5F5F7]">
         {locale === "ml"
           ? "അന്വേഷണങ്ങൾ സ്വീകരിക്കുന്നു"
           : "Accepting Enquiries"}
       </span>
       <span aria-hidden="true">·</span>
-      <span>
-        {istTime ? `${istTime} IST` : "Thodupuzha, IN"}
+      <span className="font-mono">
+        {istTime ? `Thodupuzha ${istTime} IST` : "Thodupuzha, Kerala (IST)"}
       </span>
     </div>
   );

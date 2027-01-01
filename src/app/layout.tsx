@@ -1,38 +1,25 @@
 import type { Metadata, Viewport } from "next";
-import {
-  Instrument_Serif,
-  JetBrains_Mono,
-  Noto_Sans_Malayalam,
-  Plus_Jakarta_Sans,
-} from "next/font/google";
+import { Geist, Geist_Mono, Noto_Sans_Malayalam } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import Script from "next/script";
 import "./globals.css";
 import { LanguageProvider } from "@/context/LanguageContext";
+import { SceneWrapper } from "@/components/three/SceneWrapper";
 import { SmoothScroll } from "@/components/layout/SmoothScroll";
 import { Navbar } from "@/components/layout/Navbar";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { BackToTop } from "@/components/ui/BackToTop";
-import { TopScrollHairline } from "@/components/ui/TopScrollHairline";
 import { getSiteUrl } from "@/lib/site-url";
 
-const instrumentSerif = Instrument_Serif({
-  weight: "400",
-  style: ["normal", "italic"],
-  variable: "--font-instrument-serif",
+const geistSans = Geist({
+  variable: "--font-geist-sans",
   subsets: ["latin"],
   display: "swap",
 });
 
-const plusJakarta = Plus_Jakarta_Sans({
-  variable: "--font-plus-jakarta",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-jetbrains-mono",
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
   subsets: ["latin"],
   display: "swap",
 });
@@ -47,7 +34,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#0B0B0A",
+  themeColor: "#050507",
   colorScheme: "dark",
 };
 
@@ -135,30 +122,13 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${instrumentSerif.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} ${notoMalayalam.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${notoMalayalam.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-[#0B0B0A] text-[#F4F1EA]">
+      <body className="min-h-full bg-[#050507] text-[#F5F5F7]">
         <JsonLd />
-        <TopScrollHairline />
-
-        {/* Subtle 2.5% SVG Film-Grain Overlay */}
-        <svg
-          aria-hidden="true"
-          className="pointer-events-none fixed inset-0 z-50 h-full w-full opacity-[0.025]"
-        >
-          <filter id="thomu-grain">
-            <feTurbulence
-              type="fractalNoise"
-              baseFrequency="0.8"
-              numOctaves="3"
-              stitchTiles="stitch"
-            />
-          </filter>
-          <rect width="100%" height="100%" filter="url(#thomu-grain)" />
-        </svg>
-
         <LanguageProvider>
           <SmoothScroll>
+            <SceneWrapper />
             <div className="relative z-10 flex min-h-screen flex-col">
               <Navbar />
               <main className="flex-1">{children}</main>

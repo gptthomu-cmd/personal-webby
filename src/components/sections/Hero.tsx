@@ -1,128 +1,80 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
-import { ArrowDown } from "lucide-react";
+import { ArrowDownRight } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
-import { TopographicCanvas } from "@/components/ui/TopographicCanvas";
+import { MagneticButton } from "@/components/motion/MagneticButton";
 
 export function Hero() {
-  const { locale, t } = useLanguage();
+  const { t } = useLanguage();
   const reduced = useReducedMotion();
-  const [istTime, setIstTime] = useState<string>("");
-
-  useEffect(() => {
-    const update = () => {
-      try {
-        setIstTime(
-          new Intl.DateTimeFormat("en-IN", {
-            timeZone: "Asia/Kolkata",
-            hour: "2-digit",
-            minute: "2-digit",
-            second: "2-digit",
-            hour12: true,
-          }).format(new Date())
-        );
-      } catch {
-        setIstTime("");
-      }
-    };
-    update();
-    const id = setInterval(update, 1000);
-    return () => clearInterval(id);
-  }, []);
 
   return (
     <section
-      aria-label="Introduction"
-      className="relative flex min-h-[calc(100dvh-4rem)] flex-col justify-between overflow-hidden border-b border-[rgba(244,241,234,0.10)] bg-[#0B0B0A]"
+      id="hero"
+      className="relative flex min-h-[92dvh] flex-col items-center justify-center px-4 py-20 text-center sm:px-6"
     >
-      <div className="bg-grid-pattern pointer-events-none absolute inset-0 opacity-70" />
-      <TopographicCanvas />
-
-      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-between px-4 py-10 sm:px-8 sm:py-14">
-        {/* Top Metadata Row */}
-        <div className="flex flex-wrap items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.14em] text-[#8E8B82]">
-          <span>00 / {locale === "ml" ? "നെടുമ്പുറത്ത് ഗ്രൂപ്പ്" : "NEDUMPURATH GROUP"}</span>
-          <span className="text-[#D4A359]">THODUPUZHA, IN</span>
+      <motion.div
+        initial={reduced ? false : { opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+        className="mx-auto max-w-3xl space-y-6"
+      >
+        {/* Eyebrow Pill */}
+        <div className="inline-flex max-w-full flex-wrap items-center justify-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.03] px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#8E8E93] backdrop-blur-xl sm:text-[11px] sm:tracking-[0.22em]">
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#38BDF8]" />
+          <span className="break-words">{t.hero.eyebrow}</span>
         </div>
 
-        {/* Asymmetric 12-Column Split Hero */}
-        <div className="my-auto grid grid-cols-1 items-end gap-8 py-8 lg:grid-cols-12 lg:gap-12">
-          <div className="lg:col-span-8 xl:col-span-9">
-            <div className="overflow-hidden">
-              <motion.h1
-                initial={reduced ? false : { y: "100%" }}
-                animate={{ y: "0%" }}
-                transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
-                className="font-display text-[clamp(3.2rem,9vw,8.5rem)] leading-[0.94] tracking-[-0.03em] text-[#F4F1EA]"
-              >
-                {locale === "ml" ? "ജോർജ് എസ്. തോമസ്" : "George S. Thomas"}
-              </motion.h1>
-            </div>
-            <div className="mt-4 overflow-hidden">
-              <motion.p
-                initial={reduced ? false : { y: "100%", opacity: 0 }}
-                animate={{ y: "0%", opacity: 1 }}
-                transition={{
-                  duration: 0.8,
-                  delay: 0.12,
-                  ease: [0.16, 1, 0.3, 1],
-                }}
-                className="font-mono text-xs uppercase tracking-[0.14em] text-[#D4A359] sm:text-sm"
-              >
-                {t.hero.subheadline}
-              </motion.p>
-            </div>
-          </div>
+        {/* Main Headline */}
+        <h1 className="text-[clamp(2.1rem,5.2vw,4.25rem)] font-semibold leading-[1.06] tracking-[-0.03em] text-[#F5F5F7]">
+          {t.hero.headline}
+        </h1>
 
-          <motion.div
-            initial={reduced ? false : { opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="border-t border-[rgba(244,241,234,0.12)] pt-5 lg:col-span-4 xl:col-span-3"
-          >
-            <p className="max-w-[62ch] text-base leading-relaxed text-[#F4F1EA]/90">
-              {locale === "ml"
-                ? t.hero.headline
-                : "Managing Director at Nedumpurath Group—building EV charging infrastructure, self-hosted AI systems, and digital craft from Thodupuzha."}
-            </p>
-            <div className="mt-6 flex flex-wrap gap-6 font-mono text-[11px] uppercase tracking-[0.12em]">
-              <a
-                href="#ventures"
-                className="border-b border-[#D4A359] pb-1 text-[#F4F1EA] transition hover:text-[#D4A359]"
-              >
-                {t.hero.primaryCta}
-              </a>
-              <a
-                href="#contact"
-                className="border-b border-[rgba(244,241,234,0.2)] pb-1 text-[#8E8B82] transition hover:border-[#F4F1EA] hover:text-[#F4F1EA]"
-              >
-                {t.hero.secondaryCta}
-              </a>
-            </div>
-          </motion.div>
+        {/* Subheadline */}
+        <p className="mx-auto max-w-2xl text-base leading-relaxed text-[#8E8E93] sm:text-lg">
+          {t.hero.subheadline}
+        </p>
+
+        {/* Philosophy Tagline */}
+        <p className="font-mono text-xs tracking-wide text-[#52525B] sm:text-sm">
+          {t.hero.philosophy}
+        </p>
+
+        {/* Two Glass Pill CTAs (48px+ touch target + magnetic spring) */}
+        <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <MagneticButton>
+            <Link
+              href="#ventures"
+              className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-white/[0.18] bg-white/[0.08] px-6 py-3 text-sm font-medium text-[#F5F5F7] backdrop-blur-xl transition hover:border-[#38BDF8]/60 hover:bg-white/[0.12]"
+            >
+              {t.hero.primaryCta}
+              <ArrowDownRight className="h-4 w-4 text-[#38BDF8]" />
+            </Link>
+          </MagneticButton>
+          <MagneticButton>
+            <Link
+              href="#systems"
+              className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.03] px-6 py-3 text-sm font-medium text-[#8E8E93] backdrop-blur-xl transition hover:border-white/[0.2] hover:text-[#F5F5F7]"
+            >
+              {t.hero.secondaryCta}
+            </Link>
+          </MagneticButton>
         </div>
+      </motion.div>
 
-        {/* Bottom Telemetry Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[rgba(244,241,234,0.10)] pt-5 font-mono text-[11px] uppercase tracking-[0.12em] text-[#8E8B82]">
-          <div className="flex flex-wrap items-center gap-4">
-            <span className="text-[#F4F1EA]">
-              {istTime ? `IST ${istTime}` : "IST · ASIA/KOLKATA"}
-            </span>
-            <span aria-hidden="true">·</span>
-            <span>9.8959° N, 76.7184° E</span>
-          </div>
-
-          <a
-            href="#principles"
-            className="inline-flex min-h-12 items-center gap-2 text-[#8E8B82] transition hover:text-[#D4A359]"
-          >
-            <span>{t.hero.scrollCue}</span>
-            <ArrowDown className="h-3.5 w-3.5" />
-          </a>
-        </div>
-      </div>
+      {/* Minimal vertical hairline scroll cue */}
+      <a
+        href="#ventures"
+        aria-label="Scroll to Ventures"
+        className="absolute bottom-7 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 text-[#52525B] transition hover:text-[#8E8E93]"
+      >
+        <span className="font-mono text-[9px] tracking-[0.25em]">
+          {t.hero.scrollCue}
+        </span>
+        <span className="h-7 w-px bg-gradient-to-b from-[#38BDF8]/60 to-transparent" />
+      </a>
     </section>
   );
 }
